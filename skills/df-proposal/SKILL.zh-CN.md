@@ -1,214 +1,133 @@
 ---
 name: df-proposal
 description: >
-  讨论、编写、修订或维护产品及项目 Proposal，包括确定设计契约与验收、记录批准、迁移、归档和替代已实施提案。
+  讨论、编写、修订或维护产品及项目提案（Proposal）：设计契约、验收标准、批准记录、收尾迁移、归档与替代旧提案。
 ---
 
-# df-proposal — 业务提案
+# df-proposal — 提案规范
 
-Proposal（提案）是本次变更的**目标设计规格**，包含明确契约、重要决策及验收标准。Agent 主动调查、分析、发起设计讨论并逐批写入已确认的规格；用户决定实质设计取舍。
+提案（Proposal）只写一件事：**这次改动打算做成什么样**（规则、重要决定、怎么验收）。Agent 负责查代码、理取舍、分批落稿；设计取舍由用户拍板。
 
-## 职责与权威
+## 文档边界（别混写）
 
-| 对象 | 职责 |
-|---|---|
-| PRD / 产品 DESIGN | 产品意图、上层架构及能力边界 |
-| 项目/模块 DESIGN | 经核实的已交付行为、职责与契约 |
-| GLOSSARY | 标准领域术语与概念定义 |
-| Proposal | 本次拟议变更的方案；批准后成为授权变更的目标依据 |
-| Issue / Plan / Task | 既定决策内的任务或实施组织、进度与证据 |
+- **PRD / 产品 DESIGN**：产品方向、上层架构、能力边界。
+- **项目/模块 DESIGN**：已经做完并验证的真实行为。
+- **GLOSSARY**：术语定义。
+- **Proposal（提案）**：还没做完的目标方案；批准后作为本次改动的依据。没做完的规则和新术语**只写在这里**，绝不提前写进现状 DESIGN，也别从现状 DESIGN 链回未实施或被否决的提案。
+- **Issue / Plan / Task**：问题记录、执行分工与进度。提案不记执行进度。
 
-DESIGN 是正式设计文档,提案是对设计的确立或变更。提案阶段读取适用 DESIGN 和 GLOSSARY，分析设计约束、讨论目标方案，**只在 Proposal 中记录尚未交付的目标契约和新术语**。不提前修改项目/模块现状 DESIGN，不从现状文档反向链接未实施或被否决的提案。实施验证后，由 `df-implement` 按 `dev-doc-master` 同步现状文档。
+获批提案只管本次授权的改动，未改动的架构、契约和守则照旧有效。公共接口、模块边界、数据模型和业务规则属于设计，必须写清；内部怎么写代码自由决定。
 
-获批 Proposal 只拥有本次授权变更的目标权威；未明确改变的上层架构、既有契约与工程规约继续有效。设计契约确定，内部实现自由；公共 API、模块间接口、数据模型及行为规则是设计，不是留给实施者的编码细节。
+## 什么时候写提案
 
-## 何时需要提案
+只有一个标准：**能不能完全照着现有设计做？** 跟改几个文件、工作量大小或叫“优化/修复”无关。
 
-开始实施前，核对适用现状 DESIGN、既有决定、当前授权和真实代码。唯一的判断原则是目标能否完全遵守已确定的设计；入口、文件数、工作量或「优化」「修复」等措辞都不改变判断。
+- **不用写**：完全符合既有设计且已获授权的修复/优化/维护，直接做并验证；只是路径或名字变了、设计没变，同交付原地改文档。
+- **必须写**：要新增、修改或推翻设计决定。本体（`.wopal/`）另循 `ontology-evolution`，不开 Issue；同步和装配单独授权。
+- **拿不准**：先查清楚问用户，别先写代码。
 
-- 普通项目与本体在既定的行为、责任、接口和约束内，按明确授权直接实施并验证；事实漂移原地同步。不因小修、优化或能力资产变更而单独创建提案。目标新增、改变或推翻设计决定时才创建 Proposal，记录目标设计与验收，按用户确认的评审安排处理并获批后实施，交付后同步现状 DESIGN。
-- 本体工作另遵循 `ontology-evolution` 的专业指导，不开 Issue。同步和装配按各自授权办理。
-- 不能确认既有决定是否覆盖目标时，先调查、讨论、确定设计，不开工。实施中发现已批准但未验收的目标必须调整时，停止受影响的实施，取得用户明确授权、维护当前提案并重验受影响的证据。
+## 1. 调查与讨论
 
-## 工作流概览
+新提案或大改先读 `references/discussion.md` 和适用的 `references/practices.md`。用户只要求批准、迁移或改事实时，直接做那一步，不用重聊方案。
 
-按用户请求从对应环节进入，不要求简单的批准、迁移或事实维护重新经历方案讨论。
+- **先查事实**：分清用户真实痛点和随口提的方案；读相关 `AGENTS.md`、PRD/DESIGN、配套契约和术语表；核实关键技术可行性（有未验证前提别说就绪）；跨项目改动按 `references/specification.zh-CN.md` 划清各自交付与联调边界。
+- **查旧提案**：搜同一主题的已有提案并对照代码和测试。有效的 `implemented/` 算依据，`archived/` 只算历史。涉及替代时，在新提案 `## Design Basis` 逐份链出旧提案并写清**替换哪些、保留哪些**；全部交付验收前先别动旧提案。
+- **分轮问决定**：先问上游、再问下游，每轮只问互不依赖的独立问题（**最好 1 个，最多 3 个**）。每题编号，写清要定什么、取舍、推荐与理由（尽量让用户回“是”就能定；自己能查的不问）。等回答再算下一轮；没答或含混的算未决。确认一批就立刻写进草稿（或临时笔记）。
+- **定稿标准**：重要决定、契约、关键场景、可行性和风险都落实，且与用户对齐；有未决项就继续问，不准瞎编。
 
-| 环节 | 核心工作 | 产出或完成条件 |
-|---|---|---|
-| 1. 调查 | 判断必要性、归属，核实事实、现有决策及上层约束 | 问题和设计依据明确 |
-| 2. 讨论与编写 | 分轮讨论并逐批落实已确认契约；尚不适合入稿时记临时决议 | 草稿逐步成熟 |
-| 3. 定稿 | 补全目标规格与验收，自检并确认整体设计 | 就绪的 `Status: proposed` |
-| 4. 评审（可选） | 由用户决定是否做开工前评审及由谁评审；安排时交 `df-proposal-review` 独立评审并处置重要发现 | 提案可供用户决定 |
-| 5. 批准 | 用户明确批准提案并选择 `Delivery`，提交批准记录 | `Status: approved` |
-| 6. 交付 | 路由实施；维护用户明确授权的调整 | 交付证据与授权一致 |
-| 7. 收口 | 全范围交付且用户验收后迁移，处理历史替代 | `Status: implemented` |
+## 2. 编写规格
 
-否决和归档按生命周期规则处理。Proposal 不记录 Plan/Task 的执行状态，也不由 Agent 自行批准。
+动笔前读 `references/specification.md` 和 `references/lifecycle.md`，用 `templates/proposal-proposed.md`。
 
-## 调查与方案讨论
+- **固定英文标题、用户语言正文**：`## Problem`（痛点与目标）、`## Design Basis`（依据与变更）、`## Proposal`（方案、范围、排除项、具体规则）、按需专属小节、`## Design Decisions`（可选：仅记难改、没背景看不懂、且真做过取舍的理由）、`## Acceptance criteria`（第三方可判过没过的验收标准）。
+- **写实别凑数**：按业务场景组织，别拿文件清单或任务冒充方案。重要能力按 `dev-doc-master/references/design-project-guide.md` 写全五要素（触发、顺序/协作、权限/不变量、状态/副作用、失败与恢复）。风险尽量在设计里消掉，缓解措施写成可验收规则，重要的剩余风险和代价交用户接受。被放弃的方案不算可选实现。
+- **链接规范**：
+  - 跨仓库链接从空间根目录起写（沿 `projects/`、`docs/`、`.wopal/`、`labs/`、`scripts/`），别一步跳兄弟仓库名。
+  - 可选 `## References` **只放外部来源**（外部规范/API 文档、外部项目、本空间其他仓库的资料，简述参考了什么）——别放本项目 DESIGN/提案（放 `## Design Basis`），绝不放本项目代码、测试、符号、提交、Issue、Plan 或文件清单；没有就删掉这节。
 
-调查或讨论新提案时读取 `references/discussion.md`；按实际对象选读 `references/practices.md`。收到新提案或实质修订请求，主动调查并提出有证据的待决问题，不等用户提醒。已明确的决定和契约直接核对，不重复提问；没有实质未决问题时直接编写。
+### 验证标准与评审字段
 
-### 调查依据
+定稿前为每项重要改动写清**验什么、怎么验、谁来验、怎样算过**（按项目验证设计或 `rules/testing.md` 选最低成本且能证明结果的办法；能自动化的交给 Agent，只把需人判断的小范围体验留给用户）。按[验证设计](references/specification.zh-CN.md#验证设计)交代场景、层级、归属和复用/更新/新增用例，一次性核验说明理由；具体文件和命令可等实现时定，通过标准不行。
 
-- 明确用户目标、实际问题和影响范围，区分需求与用户初步提出的解决办法。
-- 读取适用 AGENTS.md、产品 PRD/架构 DESIGN、项目主 DESIGN、受影响模块 DESIGN、伴随契约与已有术语表；沿约束关系向上追溯。
-- 每次起草新提案前，按本次影响范围搜索同一设计决定、机制或契约的相关提案，对照现状 DESIGN、代码和测试。以仍生效的已实施提案为依据，归档记录仅作历史背景。若存在替代，在新提案的 `## Design Basis` 逐份链接旧提案，写清拟替代或废止哪些条款、哪些继续有效；此时不修改或归档旧提案。见[替代指南](references/supersession.zh-CN.md)。
-- 明确必须继承的职责、依赖、接口、规则和不变量。需要改变既有决定时说明改变项、原因、影响和保留约束，交用户决定；发现设计与代码冲突时指出证据。
-- 主动核实关键技术可行性，不能以未验证的关键前提宣称方案就绪。跨项目变更按 `references/specification.zh-CN.md` 明确独立交付与集成验证边界。
-
-### 领域建模与决策讨论
-
-- 澄清领域概念、标准术语、关系、职责、状态归属和业务规则；主动指出歧义、重叠与定义冲突。
-- 用具体正常、失败及边界场景检验方案，追问会导致不同结果的条件。
-- 构建决策树，先解决影响后续分支的决定。每轮只提出前置条件已明确且相互独立的问题；最好一次一个问题, 批量询问不得超过三问题。
-- 问题编号，说明需要决定什么、真实取舍、推荐答案及理由；尽量让用户回答“是”即可确认。能查证的事实不问用户。
-- 每轮等待用户回答，明确哪些决定已经确定，重新计算后续问题；未回答或含混的仍未决。及时记录决定、必要理由、术语和未决问题。
-- 每批决策经用户确认即落实为具体规格，按讨论指南更新草稿或临时讨论决议；不等全部讨论结束才记录。
-
-送审就绪条件：重要决策及适用契约已明确，关键场景、可行性与风险有答案。综合核对全稿，确认双方理解一致；已有明确确认不重复询问。发现实质未决问题继续讨论，不擅自补决定。
-
-## 编写提案规格
-
-正式动笔前读取 `references/specification.md` 和 `references/lifecycle.md`，使用 `templates/proposal-proposed.md`。逐批编写已确认的目标契约，未决部分不假定答案；定稿时整合并校验全稿。
-
-### 正文结构
-
-| 章节 | 要求 |
-|---|---|
-| Problem | 问题、影响与变更目标 |
-| Design Basis | 适用的权威设计、继承约束及明确改变的既有决定 |
-| Proposal | 确定的目标方案、范围和新增或改变的契约 |
-| 专属章节 | 按真实领域组织，按需展开接口、状态、迁移等 |
-| Design Decisions（可选） | 有长期价值的最终选择及理由 |
-| Acceptance criteria | 可观察、可核查的完成条件 |
-
-保留固定章节的英文标题，正文使用用户偏好语言。以用户场景与实际领域概念组织内容，不机械套用技术目录，不将代码文件清单或实施任务冒充方案。明确排除项及保持不变的行为，引用既有不变契约。链接指向本仓库之外时，按 `references/lifecycle.zh-CN.md` 的空间根锚定形式书写，保证 worktree 检出里同样解析得到。可选的 `## References`（参考信息）只放本项目之外的参考来源——外部协议规范与厂商公开 API 文档、调研借鉴的外部项目与资料、空间内其他仓库的设计或参考资料（每条简述参考了什么）。不要重复列出本项目自己的 DESIGN 和提案（它们归 `## Design Basis`），也绝不链接本项目的源代码、测试、符号、提交、Issue、Plan 或文件清单；没有这类参考就省略本节。
-
-### 契约与决策
-
-每个重要能力及流程采用 `dev-doc-master/references/design-project-guide.md` 的五项契约覆盖标准：主体与触发、协作与时序、权限与不变量、状态与副作用、完整失败结果与恢复。按 `specification.md` 与 `practices.md` 明确适用的具体契约，不以设计原则代替规格，不强制无关章节。
-
-重要选择本身必须写进目标方案。只有难以逆转、缺少背景会令人疑惑且确有取舍的决定才单独记录理由。被放弃的方案不构成实施选项。风险尽量消除；缓解措施写成可验收契约；重要剩余风险和代价明确交用户接受，不保留无价值的讨论过程。
-
-### 先写验证方案，再送评审
-
-在方案定稿前，对每项重要变更写明验什么、怎么验、谁验和怎样算过。参考项目的验证设计及 `rules/testing.md`，选能充分证明结果的最低成本方法。Agent 跑能自动执行的检查；只把需要用户判断的小范围体验留给用户。按 [验证设计](references/specification.zh-CN.md#验证设计)明确重要长期契约的验证场景、层级、归属及复用、更新或新增安排；一次性核验说明理由。确切文件和命令可在实施时定，但关键结果、通过标准及可复用验证资产的交付要求要先定。
-
-先自检目标、设计、范围和验收是否一致。开工前评审（`df-proposal-review`）**完全可选**，由用户决定：主控可以询问是否需要评审及由谁评审，用户也可以直接批准。未经用户确认不自动送审，也不因未做开工前评审而阻碍批准。
-
-两类评审字段职责不同，都不代替用户批准或验收：
-
-| 字段 | 是否必填 | 详情章节 | 生命周期 |
+| 字段 | 要求 | 详情节 | 生命周期 |
 |---|---|---|---|
-| `Review` | 可选（开工前） | `## Review` | 没做开工前评审就不写这一行。安排评审时由评审者写 `PASS / REVISE / BLOCK — YYYY-MM-DD` 与 `## Review`；批准时删 `## Review`，保留头部 `PASS`。 |
-| `Verification` | 走 Proposal/Plan 正式交付必填（实施后） | `## Review and Verification` | 初始为 `PENDING`。由评审者写 `PASS / REVISE / BLOCK — YYYY-MM-DD` 与详情；收尾时删详情并定为 `PASS — YYYY-MM-DD`。不可跳过。 |
+| `Review` | 可选（开工前） | `## Review` | **没评就不写**（禁止 `PENDING`/`SKIPPED`）。评审时写 `PASS/REVISE/BLOCK — YYYY-MM-DD`；批准时删 `## Review` 留 `PASS`。 |
+| `Verification` | 正式交付必填（实施后） | `## Review and Verification` | 初始 `PENDING`；收尾定 `PASS — YYYY-MM-DD` 并删详情。不可跳过。 |
 
-核心规则：
-- **没有评审就不写 `Review` 行**：不写 `Review: PENDING`、`Review: SKIPPED` 或跳过依据。
-- **已通过的 `Review` 不被后续修订降级**：一旦记录了 `Review: PASS — YYYY-MM-DD`，后续按用户意愿做的调整或优化绝不将其改为 `PENDING`、`SKIPPED` 或抹掉；是否复审完全由用户决定，仅在新一轮评审实际执行后由新评审者覆盖。
-- **发现处置**：Blocker 必须解决并验证，Warning 修复或由用户接受；全部处置且必要验证通过后，主控在批准或收尾时将对应阶段头部定为 `PASS`，不篡改 Git 历史中的原评审意见。
-- **部分交付**：在 `## Review and Verification` 的 `- **Verdict**:` 紧接下一行写 `- **Scope**: partial — <覆盖范围>`，整份提案全范围交付前头部 `Verification` 保持 `PENDING`。
-- **边界**：无 Proposal 或 Issue 来源、既定设计内的小修不要求独立评审或新建提案；Issue Direct 的评审和证据按 `dev-flow` 管理。
+- 开工前评审（`df-proposal-review`）完全可选，未经用户确认不自动送审，没做不影响批准。
+- 已通过的 `Review: PASS` 绝不因后续修改被抹掉或降级；复审完全由用户决定。
+- Blocker 必改必验，Warning 修复或经用户接受；别改 Git 历史里的原评审记录。
+- 部分交付时在 `## Review and Verification` 的 `- **Verdict**:` 下一行加 `- **Scope**: partial — <范围>`，全范围完成前 `Verification` 保持 `PENDING`。
+- **父提案**只记统管范围和依赖顺序，不抄子提案状态；只在总契约批准时改 `approved`、所有子提案都 `implemented` 时改 `implemented`。**每份子提案收尾时检查一次**。
 
-### 状态只管设计决定
+## 3. 目录、命名与状态
 
-`Status` 描述的是设计决定的生命周期（proposed / approved / implemented / rejected），不描述实施进度。做没做、做到哪一步归 Plan 和 Flow Graph，不进提案。
+详见 `references/lifecycle.md`。
 
-### 父提案不记子提案状态
+- **根目录**：产品 `docs/products/{product}/proposals/`；项目 `projects/{project}/docs/proposals/`；本体 `.wopal/docs/proposals/`。项目级只授权本项目；跨项目用产品级协调，各项目分别写、分别批。
+- **路径**：`<root>/{lifecycle}/{class}/yyyy-mm-dd-<slug>.md`（首次提出日期，小写 kebab-case 2–4 词，永不改名）。
+- **分类（只限 6 种）**：`feature`、`bug-fix`、`simplification`、`architecture`、`process`、`testing`。
+- **必填头部**：标题、独立 `Status: proposed` 行、`Class`、`Created`；不建中央索引或进度字段。
 
-统管多份子提案的父提案，只记统管范围和依赖顺序，不抄子提案的状态——那会造出第二份真相，谁先改谁后改都会错。父提案状态只在两处变化：用户批准总契约时 → `approved`；范围内子提案全部交付并验收时 → `implemented`。中间不动。
-
-把它挂在一个动作上：**每份子提案交付收尾时检查一次**——看父提案范围内列出的子提案是否全部 `implemented`，全部达成则提请用户迁移父提案，否则不动。不靠记忆同步，也不在父提案里写进度。
-
-## 归属、路径与生命周期
-
-涉及创建、批准、迁移或链接维护时读取 `references/lifecycle.md`，其中包含完整字段与操作细则。
-
-- 产品级：`docs/products/{product}/proposals/`；项目级：`projects/{project}/docs/proposals/`。本体级属独立项目，位于 `.wopal/docs/proposals/`。每份项目级提案只授权所属项目；跨项目目标由产品级提案协调，各项目分别编写和批准子提案。引用依赖不授予改动权限。
-- 跨项目链接锚定空间根，再沿空间一级目录名（`projects/`、`docs/`、`.wopal/`、`labs/`、`scripts/`）往下；绝不一步跳兄弟仓库名，那种写法在 worktree 检出里会断。脚本会拒绝未锚定的跨项目链接，因此这条是被强制的，不靠记忆。具体形式见 `references/lifecycle.zh-CN.md`。
-- 路径：`<proposals-root>/{lifecycle}/{class}/yyyy-mm-dd-<slug>.md`。日期取首次提出日，slug 用小写 kebab-case（2–4 词），迁移不改文件名。
-- 分类闭集：`feature`、`bug-fix`、`simplification`、`architecture`、`process`、`testing`。
-- 新提案必填标题、独立 `Status: proposed` 行及 `Class`、`Created`；无中央索引，不另建实施进度字段。
-
-| 目录 | Status | 进入条件 |
+| 目录 | `Status` | 条件 |
 |---|---|---|
-| proposed/ | proposed | 未批准草稿或已定稿待批准；就绪条件另见讨论指南 |
-| proposed/ | approved | 用户明确批准，补齐授权字段 |
-| implemented/ | implemented | 全范围交付、用户验收且明确授权收尾 |
-| rejected/ | rejected — 理由 | 用户明确放弃整项未交付 Proposal |
-| archived/ | implemented | 已被替代或不再生效，用户明确要求归档后加 Archived 日期并冻结 |
+| `proposed/` | `proposed` | 草稿或待批准 |
+| `proposed/` | `approved` | 用户批准并补授权字段 |
+| `implemented/` | `implemented` | 全部交付、验收并获准收尾 |
+| `rejected/` | `rejected — 理由` | 用户放弃整份未交付提案（撤单节点不算） |
+| `archived/` | `implemented` | 已被替代/失效且用户明确要求归档（加 `Archived: YYYY-MM-DD` 并永久冻结） |
 
-归档不是新 Status。拒绝迁移与删除记录是两件事，按生命周期规则分别处理。冻结记录不修改正文、不更新事实、不核查出链。
+归档不是新 `Status`；否决与删除分开授权；冻结档案不改、不更新事实、不查向外链接。
 
-## 批准与交付
+## 4. 批准、中途调整与收尾
 
-按 `references/lifecycle.zh-CN.md` 核对批准条件，目标规格与验收未就绪不得批准。用户批准后：
+### 批准（`proposed` → `approved`）
+规格和验收未就绪不得批准。用户批准后：
+1. 若做过开工前评审：确认问题已处理、详情已进 Git，删 `## Review` 留 `Review: PASS — YYYY-MM-DD`；没做就不写。
+2. 补 `Approved: YYYY-MM-DD — <approver>` 和 `Delivery: direct | plan`（范围和排除项留在正文）。
+3. 改 `Status: approved`，文件留在 `proposed/`，在所属集成分支单独提交作后续基线。
 
-1. 若做过开工前评审，确认发现已处置、在 Git 保全评审详情，随后删除文末 `## Review` 并保留头部 `Review: PASS — YYYY-MM-DD`；未做开工前评审则不写 `Review` 行。
-2. 补齐 `Approved: YYYY-MM-DD — <approver>` 与 `Delivery: direct | plan`（范围和排除项直接写在 `## Proposal`，头部不重复）。
-3. 将 `Status` 改为 `approved`，文件留在 `proposed/` 目录。
+按 `dev-flow` 由用户选 `Delivery`（只决定拆不拆 Plan，不决定何时开工）：`direct` 不拆 Plan，批准后默认入队 `pending`，**未获明确开工指令绝不建 worktree 或写代码**（本体默认按 `ontology-evolution` 隔离）；`plan` 则按 `dev-flow` 拆任务（本体 Plan 只用 Proposal 来源）。完成批准和 `pending` 入队前跑 `dev-flow` 的[正式交付检查](../dev-flow/SKILL.zh-CN.md#正式交付检查)。关联 Plan、提交、评审和验收用链接记。
 
-### 批准后的修订与复审
+### 批准后调整
+按用户指示调整设计、范围或验证时，保持 `Status: approved` 和已有 `Review: PASS`；只有用户明确撤回时才退回 `proposed`（撤 `Approved`/`Delivery` 并暂停受影响实施）。测试/验证中用户同意的新决定直接融入原章节替换旧内容（别追加并列方案或过程日志），无需重批。
 
-批准后按用户决定调整设计、范围或验证时，保持 `Status: approved` 以及已有的 `Review: PASS — YYYY-MM-DD` 不变——后续修改绝不降级 `Review`，也不自动退回 `proposed`。是否复审完全由用户决定：用户可在已批准状态安排复审，也可以明确要求退回 `proposed`（退回时撤下 `Approved`、`Delivery`，暂停受影响的实施直至重新批准）。Agent 不自动退回、自动重审或覆盖已通过的 `Review`。
+### 验收后收尾（`approved` → `implemented`）
+必须全部交付、用户验收并明确同意收尾（部分交付或未获准收尾留在 `proposed/`，单个 Plan 完成不能迁整份提案）：
+1. 移到 `implemented/`，改 `Status: implemented`，按 `templates/proposal-implemented.zh-CN.md` 把 `Proposal` 改 `Decision`，保留 `Design Basis` 与重要理由。
+2. `## Consequences` 只写仍约束未来的实质遗留风险与代价（不写验收记录、测试结果或复述交付）。
+3. 删计划期标题/措辞和 `## Review and Verification`，`Verification` 改 `PASS — YYYY-MM-DD`（仅做过开工前评审时留 `Review: PASS`）。
+4. 同步受影响的现状 DESIGN 与术语表（正文内联挂链接，不建决策清单章节），修好所有指向旧路径的链接。
 
-`Delivery` 必须由用户选择（决定**要不要拆 Plan**，**不**决定何时开工）：
+**合并收尾与核对**：默认独立进 `implemented/`；想合并进现行 `implemented/` 记录，必须等全范围交付验收后由用户明确确认目标和保留内容，修链接并记下合并来源/批准/验收/Git 版本（删被合并旧记录另需授权）。合入或收尾前核对 `reviewCommit` 到收尾提交的 diff、决定/理由/风险完整性和文档门禁；纯文档收尾不重跑整轮评审。
 
-- `direct`：不拆 Plan。批准时只记录 `Status: approved` 并登记 `pending` 待开工节点，用户未明确要求开工前绝不建 worktree 或开始编码；本体由 `dev-flow` 公共 SOP 编排，默认按 `ontology-evolution` 指导隔离，只有用户明确授权才在注册目录实施。普通项目使用其自身工作树规则。
-- `plan`：由 `dev-flow` 编排 Plan/Task；普通项目与本体均可在用户选择时使用 Plan；本体 Plan 只允许 Proposal 来源，不使用 Issue。
+## 5. 维护与替代旧提案
 
-按 `dev-flow` 的交付方式指引帮助用户选择，不替用户选路。发起批准询问时，把「批准与 `Delivery` 选择」和「何时开工」分开表述，避免把 `direct` 混淆为「现在立刻写代码」。批准时即在所属集成分支单独提交已批准 Proposal，使其成为后续交付基线；按 `dev-flow` 交付指南保全评审详情、登记及保存 Graph；批准默认包含 Direct Proposal 的 `pending` 入队授权（明确暂缓除外）。完成批准与入队前，按 [正式交付检查](../dev-flow/SKILL.zh-CN.md#正式交付检查)核对本次记录。关联 Plan、提交、评审和验收证据以链接记录，不复制进度表。
+详见 `references/supersession.md`：
+- **只变事实（设计/默认值/边界没变）**：原地改事实和链接。
+- **改一部分**：新提案在 `## Design Basis` 链旧提案；全交付验收后双向互链，标清替换与保留。
+- **全部替换**：全交付验收后建议归档，仅在用户明确同意后执行；未授权则留存并标明已被替代及新出处。合并后删除须另行授权。
+- **禁止**：已实施提案不能退回 `proposed` 或原地改成相反决定；归档只加 `Archived` 日期并修外部指向它的链接，不自动归档或删除。
 
-### 验收前调整
+## 6. 校验与分工
 
-当前获批 Proposal 是授权变更的目标依据，实施不得自行改变决定、范围或验收。用户在测试或验证中明确认可的新决定即是本次交付的授权，无需重复审批。
-
-将调整融入原文件的范围、设计依据、目标方案、验收及受影响的决策理由和剩余风险，优先在改代码前完成，已改代码则在交付前补齐。保持路径、approved 状态和交付基线；主控协调 Plan 与共享文件。直接替换失效内容，不追加新旧并列的方案或过程日志。
-
-### 验收后迁移
-
-仅当批准范围全部交付、用户验收且明确同意收尾时，迁入 `implemented/`，改 `Status`，使用 `templates/proposal-implemented.zh-CN.md`：`Proposal` → `Decision`，保留 `Design Basis` 与有价值的决策理由。`## Consequences` 只写仍约束将来工作的实质性遗留风险与代价，不写验收记录、测试或门禁结果，不复述交付内容；清除计划期标题及表述，删除 `## Review and Verification`，将 `Verification` 定为 `PASS — YYYY-MM-DD`；仅实际做过开工前评审时保留 `Review: PASS — YYYY-MM-DD`。部分交付或尚未获准收尾时保留详情。
-
-同一交付同步受影响的现状 DESIGN 和术语表，在解释该行为的那句 DESIGN 正文处内联挂上已实施记录，并修复所有旧路径入链。DESIGN 不设决策清单章节。部分交付保持 approved。单个 Plan 完成不能触发整个 Proposal 迁移。
-
-### 合并收尾与正式合入前复核
-
-完整批准范围完成，并经独立实施评审及用户验收前，不判断是否合并，不改旧决定。默认独立迁入 `implemented/`，明确新旧替代和保留关系。要吸收到一份现行 `implemented/` 记录，先提交具体对象与须保留的内容，等用户明确确认。合并在交付文档收尾中保留有效决定、必要理由、剩余风险及代价，修好全部入链，并在交付提交说明或既有证据注明吸收来源、用户批准和验收依据及对应 Git 版本。禁止编辑冻结档案，不让新旧记录同时宣称冲突的决定。删除被吸收记录须另有授权、保全独特内容并修复入链。收尾或归并许可不等于归档许可；依[替代指南](references/supersession.zh-CN.md)核对旧记录并提出归档建议。
-
-正式合入或收尾落定前，主控按生命周期的收尾复核核对 `reviewCommit` 到收尾提交的实际 diff、决策/理由/代价和追溯完整性，以及适用文档门禁。已评审交付中的小范围调整及纯文档收尾按实际影响验证，不自动重跑完整评审；实质变更按 `dev-flow` 确认必要的针对性复审与验收。用户明确放弃整项未交付 Proposal 才迁 `rejected`；退出单节点不等于否决整项，不自动撤回已交付结果或清理过程产物。
-
-## 已实施提案的维护与替代
-
-遇到已实施决定时读取 `references/supersession.md`。
-
-- 纯事实漂移：决定、默认值及边界不变，同交付原地同步事实及链接。
-- 部分替代：新建提案并在 `## Design Basis` 链接原记录；新范围全交付且验收前不改原决定，交付时双向链接并说明替代与保留内容。
-- 完全替代：新提案全范围交付并验收后，向用户提出归档建议；只在用户明确同意归档指定旧提案后执行。未获授权时保留旧记录并标清已被替代及现行出处；获准吸收后删除走单独的授权规则。
-- 已实施决定不能退回 proposed 或原地改成不同决定；归档只添加 Archived 日期并修复外部入链，归档正文永久冻结。
-
-正常生效的已实施决定留在 `implemented/`。不因工作结束而自动归档或删除。
-
-## 校验与交接
-
-每次写入或状态迁移后运行（路径相对本技能目录）：
+每次写入或迁移后，在技能目录下运行：
 
 ```bash
 python3 scripts/verify-proposals.py <proposals-root>
 ```
 
-新写或新改的提案按严格格式检查 `Verification`、可选 `Review` 及保留详情是否一致：`python3 scripts/verify-proposals.py <proposals-root> --require-review-fields <从 cwd 解析的提案文件路径>`；旧文档不批量补填。移动、删除时按 lifecycle 指南搜索入链，使用可重复的 `--link-scope <docs-dir>` 校验引用者；指向本体的链接按受检本体版本验证；其他目标已正确锚定、但当前布局不可见时，按警告人工核对。退出码 0 只证明当前快照的格式与链接合规，不证明设计正确、历史未被改写或有人批准。
+新写或新改加 `--require-review-fields <从当前目录解析的路径>`（旧文档不批量补填）；移动或删除时搜清引用并用可重复 `--link-scope <docs-dir>` 一并校验。退出码 `0` 只证明格式和链接合规，不证明设计正确、历史完整或有人批准。
 
-独立评审由 `df-proposal-review` 负责；开工前是否评审及由谁评审由用户决定，评审者亲自写自己的记录，主控不代填，也不擅自启动评审或更换评审者。交付由 `dev-flow` 及其公共 SOP 路由，实施质量遵循 `df-implement`。本技能只拥有 Proposal 的讨论、写作、授权记录及生命周期维护。
+分工：独立评审归 `df-proposal-review`（评审者亲自写，主控不代填、不擅自启动或换人）；交付推进归 `dev-flow`；代码质量归 `df-implement`。
 
-## 参考文档索引
+## 参考文档
 
-| 文件 | 加载时机 |
+| 文件 | 用途 |
 |---|---|
-| `references/discussion.md` | 方案分析与讨论；决策树、领域建模、分轮提问细则 |
-| `references/practices.md` | 按业务领域选择契约覆盖要素 |
-| `references/specification.md` | 正式编写或实质修订提案；规格、风险、验收与自检 |
-| `references/lifecycle.md` | 创建、批准、迁移、否决、归档及链接维护 |
-| `references/supersession.md` | 已实施提案的事实同步、部分或完全替代 |
-| `templates/proposal-proposed.md` / `templates/proposal-implemented.md` | 新建与验收后迁移 |
+| `references/discussion.md` | 调查与分轮讨论细则 |
+| `references/practices.md` | 按业务领域选契约要素 |
+| `references/specification.md` | 规格、风险、验收与自检 |
+| `references/lifecycle.md` | 创建、批准、迁移、否决、归档、修链接 |
+| `references/supersession.md` | 事实同步与替代旧提案 |
+| `templates/proposal-proposed.md` / `templates/proposal-implemented.md` | 新建与收尾模板 |
