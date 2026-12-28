@@ -1,32 +1,32 @@
 # Skills Maintenance & Evaluation Guide
 
-This guide defines the lifecycle management, security scanning, installation, removal, and quality evaluation protocols for Wopal skills.
+This guide defines the lifecycle management, INBOX security review, installation, removal, and quality evaluation protocols for Wopal skills.
 
 ---
 
 ## 1. Skill Lifecycle Management (CLI Protocol)
 
-Skills follow a strict lifecycle: `Find` ➔ `Download` ➔ `Scan` ➔ `Install` ➔ `Evaluate` ➔ `Remove`.
+Skills follow a strict lifecycle: `Find` → `Download` → `Review` → `Install` → `Evaluate` → `Remove`.
 
 ```bash
 # 1. Search for skills in registries
 wopal skills find "<query>"
 
-# 2. Download skill package to review inbox
+# 2. Download skill package to review INBOX
 wopal skills download owner/repo@skill-name
 
-# 3. Perform security scanning (Mandatory before installation)
-wopal skills scan skill-name
+# 3. Inspect SKILL.md and directory tree in INBOX, then review content/scripts
+wopal skills inbox show <skill-name> --detail
 
 # 4. Install skill to space runtime
-wopal skills install /path/to/skill --force
+wopal skills install <skill-name> --force
 
 # 5. Remove skill from space
 wopal skills remove <skill-name> --force
 ```
 
-### Security Scanning Requirements
-Never install downloaded skills without running `wopal skills scan`. The scan inspects:
+### Pre-Install Review Requirements
+Never install downloaded skills without reviewing them in INBOX first. Use `wopal skills inbox show <skill-name> --detail` to inspect `SKILL.md` and the file tree, then review actual scripts and content via an external security scanner or human/Agent inspection (viewing the directory tree alone is not a completed security review). Check for:
 - Malicious command execution patterns.
 - Unauthorized data exfiltration or filesystem escape attempts.
 - Invalid YAML frontmatter or non-compliant trigger definitions.

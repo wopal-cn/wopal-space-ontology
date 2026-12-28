@@ -3,7 +3,7 @@ name: space-master
 description: >
   WopalSpace governance and setup skill for space init/layout/config,
   authoring or auditing project/directory AGENTS.md and project README.md,
-  and installing/scanning/removing external skills. Use when asked to manage
+  and installing, reviewing, and removing external skills. Use when asked to manage
   space layout or config, run /cupdate-agent-rules or /cupdate-readme, audit
   AGENTS.md quality gates, install/remove skills, or clarify unclear space
   routing. Use dev-doc-master to author PRDs or present-state DESIGNs, dev-flow
@@ -33,7 +33,7 @@ This skill directly owns WopalSpace's space governance work — no routing neede
 
 - **AGENTS.md maintenance**: creating or updating project-level or directory-level AGENTS.md — rule audit, content boundaries, workflow
 - **README maintenance**: creating or updating project-level README.md — human-facing project entry documentation, capability-aware conditional document-set alignment
-- **Skill maintenance**: the skill lifecycle — install, scan, remove
+- **Skill maintenance**: the skill lifecycle — download, review, install, remove
 
 ---
 
@@ -83,20 +83,20 @@ When creating or updating a project-level `README.md` (or a thin consumer `READM
 ### Lifecycle
 
 ```
-find → download → scan → install → evaluate → remove
+find → download → review → install → evaluate → remove
 ```
 
 ```bash
-wopal skills find "<query>"              # Search registries
-wopal skills download owner/repo@name    # Download to review inbox
-wopal skills scan <name>                 # Security scan (MANDATORY)
-wopal skills install /path --force       # Install to runtime
-wopal skills remove <name> --force       # Remove from space
+wopal skills find "<query>"                   # Search registries
+wopal skills download owner/repo@name         # Download to review INBOX
+wopal skills inbox show <name> --detail       # Inspect SKILL.md & directory tree
+wopal skills install <name> --force           # Install to runtime
+wopal skills remove <name> --force            # Remove from space
 ```
 
 ### Skill Rules
 
-1. **Scan before install.** `wopal skills scan` is mandatory — it checks for malicious code, data exfiltration, and invalid triggers. Never skip it.
+1. **Review before install.** Inspect downloaded skills in INBOX via `wopal skills inbox show <name> --detail` and actually review scripts and content (manually, with an Agent, or with an external security tool) for malicious code, data exfiltration, and invalid triggers — viewing the directory tree alone does not constitute a security review.
 2. **Verify after change.** After install or edit: `ls -la .wopal/skills/<name>/SKILL.md` and `wopal skills list`.
 3. **Create or modify via `skill-creator`.** Load the `skill-creator` skill for any new skill or edit.
 
@@ -108,6 +108,6 @@ The skill body covers the essentials. When troubleshooting or encountering edge 
 
 | Document | What you'll find |
 |----------|------------------|
-| `references/skills-maintenance.md` | Full lifecycle details, security scan checks, quality evaluation criteria |
+| `references/skills-maintenance.md` | Full lifecycle details, INBOX review checks, quality evaluation criteria |
 | `references/agents-md-maintenance.md` | Full AGENTS.md maintenance specification: quality gates, content boundaries, rule audit criteria, workflow, quality checklist |
 | `references/readme-maintenance.md` | Full README maintenance specification: capability awareness, language version rules, template, quality checklist |

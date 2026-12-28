@@ -1,7 +1,7 @@
 ---
 name: space-master
 description: >
-  WopalSpace 空间治理与规范底座技能。负责空间初始化与结构配置、创建或维护项目/目录级 AGENTS.md 与项目 README.md，以及外部技能的安装、扫描与移除。
+  WopalSpace 空间治理与规范底座技能。负责空间初始化与结构配置、创建或维护项目/目录级 AGENTS.md 与项目 README.md，以及外部技能的下载、审查、安装与移除。
   使用场景：管理空间结构或配置、执行 /cupdate-agent-rules 或 /cupdate-readme、审计项目/目录 AGENTS.md 质量门禁、安装或移除技能，或空间层技能路由不清时。
   不适用：编写 PRD 或项目现状 DESIGN（用 dev-doc-master）、开发工作（用 dev-flow），或本体仓维护与能力进化（直接加载 ontology-evolution）。
 ---
@@ -28,7 +28,7 @@ description: >
 
 - **AGENTS.md 维护**：创建/更新项目级或目录级 AGENTS.md——规则审计、内容边界、工作流
 - **README 维护**：创建/更新项目级 README.md——面向人类的项目入口文档，按空间能力条件性对齐文档集
-- **技能维护**：技能生命周期——安装、扫描、移除
+- **技能维护**：技能生命周期——下载、审查、安装、移除
 
 ---
 
@@ -78,20 +78,20 @@ description: >
 ### Lifecycle
 
 ```
-找 → 下 → 扫 → 装 → 评 → 删
+找 → 下 → 审 → 装 → 评 → 删
 ```
 
 ```bash
-wopal skills find "<query>"              # 搜索注册表
-wopal skills download owner/repo@name    # 下载到审核区
-wopal skills scan <name>                 # 安全扫描（强制步骤）
-wopal skills install /path --force       # 安装到运行时
-wopal skills remove <name> --force       # 从空间移除
+wopal skills find "<query>"                   # 搜索注册表
+wopal skills download owner/repo@name         # 下载到 INBOX 审核区
+wopal skills inbox show <name> --detail       # 查看 SKILL.md 与目录树
+wopal skills install <name> --force           # 安装到运行时
+wopal skills remove <name> --force            # 从空间移除
 ```
 
 ### Skill Rules
 
-1. **安装前必须扫描。** `wopal skills scan` 是强制步骤——检查恶意代码、数据外泄、非法触发器。禁止跳过。
+1. **安装前必须审查。** 下载至 INBOX 后，通过 `wopal skills inbox show <name> --detail` 查看 `SKILL.md` 与目录树，并配合外部专业安全工具或人工/Agent 实际审查脚本与内容（检查恶意代码、数据外泄、非法触发器；不将目录树展示等同于完成安全审查），确认无风险后再安装。
 2. **变更后必须验证。** 安装或编辑后：`ls -la .wopal/skills/<name>/SKILL.md` 和 `wopal skills list`。
 3. **创建/修改走 `skill-creator`。** 新建或编辑技能必须加载 `skill-creator` 技能。
 
@@ -103,6 +103,6 @@ wopal skills remove <name> --force       # 从空间移除
 
 | 文档 | 内容 |
 |------|------|
-| `references/skills-maintenance.md` | 完整生命周期细节、安全扫描检查项、质量评估标准 |
+| `references/skills-maintenance.md` | 完整生命周期细节、INBOX 审查要点、质量评估标准 |
 | `references/agents-md-maintenance.zh-CN.md` | AGENTS.md 维护完整中文规范：守则定位与层级、内容边界、规则审计判据、工作流、门禁、质量清单 |
 | `references/readme-maintenance.zh-CN.md` | README 维护完整中文规范：能力感知、语言版本规则、模板、质量清单 |
