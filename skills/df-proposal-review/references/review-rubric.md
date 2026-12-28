@@ -196,6 +196,8 @@ A proposal explicitly requiring a deliverable that violates a mandatory standard
 
 A business Proposal is a determinate target specification and decision record. Review soundness, coverage and determinacy, not just prose. Read the proposal once, then read the `implemented/` records it touches before forming any verdict: a supersession claim can only be judged against the record being superseded.
 
+Before the five checks, establish the actual problem and applicable constraints, including release stage, real users, deployment shape, existing configuration/data and confirmed compatibility tradeoffs (verify these where they affect judgment). Do not assume every project is a mature product with many customers. Review whether the target can be achieved correctly, not whether an imagined maximally comprehensive system could be built.
+
 ### 6.1 P1 — Is the decision actually decided?
 
 Locate the sentence that chooses. Then test it two ways:
@@ -204,6 +206,8 @@ Locate the sentence that chooses. Then test it two ways:
 2. **Test the boundary.** Does the proposal say what it will not do? An empty boundary is not a scope; it is a blank cheque.
 
 Build a compact evidence map (authority or confirmed decision → target section → expected behavior and acceptance). Select applicable domains from `df-proposal/references/practices.md` and apply the five-point behavior coverage from `dev-doc-master`. Exercise concrete normal, failure and boundary scenarios: actors, inputs, owners, state transitions, defaults, permissions, side effects, partial failure, recovery and compatibility. Check definitions against the glossary and owning DESIGN. For each changed interface, data or configuration contract, verify the concrete identifiers, shapes and behavior required by the domain practice; general principles or acceptance alone do not establish these specifications. If two independent implementers could legitimately choose materially different responsibilities, state, interfaces or behavior, identify the missing decision and divergent outcome. Missing material decisions or critical contracts block readiness; harmless implementation freedom is not a finding. Compare available settled discussion conclusions with the specification; disclose unavailable discussion evidence rather than assuming decisions.
+
+Walk the core business path first to check that the rules and collaboration actually solve the original problem, then examine relevant failures and boundaries. Interface behavior, defaults, rule precedence, state and error semantics are design; leave internal function decomposition, algorithms and test filenames that do not affect contracts to the implementer. Contracts settled by valid references need not be restated.
 
 Approval trail:
 
@@ -223,6 +227,8 @@ Same command cookbook and revision discipline as §3. A proposal usually makes f
 
 Independently discover applicable `AGENTS.md`, product PRD/architecture, project and affected module DESIGNs, companion contracts and glossary by following binding relationships. For each material target decision, classify it as inheriting a constraint, explicitly changing a named decision within scope, or silently conflicting. Cite both authority and target clause (or absence), and the affected behavior/ownership. An explicitly scoped target change is legitimate; unchanged constraints remain binding. Silent material violations block; grade missing references by impact. Verify critical feasibility with code, tests or focused probes; disclose unavailable evidence and do not certify material unverified claims.
 
+Transition is part of delivery feasibility: when a change affects configuration, data, dependencies or environments in use, check how they enter the new contract. If compatibility is unnecessary and manual adjustment is viable, check affected items, adjustment rules, cutover order, responsibility and effective-state confirmation only; do not require code migration, dual operation or a new version unless an applicable mandatory constraint requires it. Check actual prerequisites, such as old defaults persisted to disk or a dependency that must land first. Block when there is no viable transition or a necessary omitted step would prevent an existing environment from working; leave exact commands and execution arrangements to implementation.
+
 ### 6.3 P3 — Are decisions final and historically sound?
 
 Check the final choice and scope in the target itself. Review separate Design Decisions rationale only where df-proposal requires lasting context; genuine rejected options and residual consequences may explain the choice, never authorize implementation alternatives. Do not demand invented alternatives or a separate rationale section. Then check the supersession ledger:
@@ -239,6 +245,8 @@ Check the final choice and scope in the target itself. Review separate Design De
 
 The mechanical part (does the file's `Status` match its directory, is the skeleton right, do links resolve) belongs to `verify-proposals.py`. Do not repeat it; use its output as the starting fact base.
 
+Independently follow the changed contracts to find affected documents and usage surfaces: owning DESIGNs, applicable rules/glossaries, configuration examples, READMEs, skills and other materials describing the behavior. Check that delivery scope and acceptance include necessary synchronization; grade omissions by impact. Leave unaffected documents alone and do not rewrite to fill a checklist. Present-state DESIGN is synchronized after implementation and verification; existing descriptions of the old behavior are not themselves defects now. Missing necessary delivery synchronization is the review issue.
+
 ### 6.4 P4 — Can it be falsified?
 
 For cross-project Proposals, trace delivery and acceptance dependencies together: can each project complete independently, how is the required dependency version obtained, and who runs integration verification in which isolated environment? If a delivered upstream version is required, the upstream must not wait for downstream acceptance. For unmerged candidates, verify a real loading/execution path. A critical acceptance check without a viable path or a cyclic delivery dependency is a Blocker; evidenced needless integration cost is a Warning.
@@ -246,6 +254,8 @@ For cross-project Proposals, trace delivery and acceptance dependencies together
 Trace each material changed contract and affected invariant to acceptance and back. Apply the "if it were broken, would this catch it" test. Inspect verification boundaries and relevant tests: private mocks cannot prove public journeys or real collaboration they bypass. When the project has a verification design, verify that a feature Proposal's acceptance aligns with its existing entry points, impact-selection scenarios, and layering conventions without unnecessarily promoting low-level branches to end-to-end or omitting shared contracts; when the Proposal establishes or adjusts a project's verification mechanism, or no project verification design exists, check lowest-cost sufficient proof, current-delivery-only scope, controlled-double boundaries, and missed-run / zero-case safeguards directly against `rules/testing.md`, without demanding exact commands prematurely. Check risks in the design itself: mitigations are enforceable contracts with acceptance, critical feasibility established, residual consequences and controls explicit for user acceptance. A risk section is optional; 'implementation should be careful' does not resolve a design problem. Block critical unprovable acceptance or unresolved material design risks; grade lesser gaps by impact.
 
 Partial-delivery discipline: a proposal in `proposed/` with `Status: approved` may be unimplemented, partially delivered or awaiting acceptance. The finding is the opposite — claiming the approved scope is complete when the evidence shows a subset, or presenting a partial scope in the wording of full delivery.
+
+Check each critical scenario's initial conditions, action, actual observation point, pass criterion, layer and executor; reuse existing tests that prove the behavior. Distinguish deterministic contracts controlled by the system from business effects dependent on external systems: the former need repeatable acceptance, the latter stated observable effects and limitations, not a guarantee the product cannot control.
 
 ### 6.5 P5 — Is this the lean decision?
 
@@ -255,6 +265,8 @@ Same ladder as §5, applied to the decision:
 2. Is it already settled by an `implemented/` record or an active rule? Name the file.
 3. Is a smaller decision enough?
 4. Does it clean up the decision it replaces?
+
+Apply the same ladder to your own proposed corrections. If a simple rule, existing mechanism or one-time operation suffices, do not require a dedicated switch, automated migration, redundant validation or additional testing infrastructure. Avoiding complexity does not justify omitting necessary behavioral specifications, safety constraints or verification.
 
 ### 6.6 Reviewing the Plan derived from an approved Proposal
 
@@ -355,6 +367,8 @@ Four classes, defined by what the reader should do:
 
 Blockers and Warnings require concrete evidence and impact; a mandatory document/rule quality violation is itself blocking evidence and needs no invented runtime failure. “It is not ready yet,” “it is not committed yet,” or “the final environment is not provisioned yet” is insufficient by itself.
 
+Apply the counterfactual test to each proposed Blocker: if implemented as written, which material contract, user goal or applicable mandatory constraint would fail or face a concrete risk, on what real path, and why is the existing mechanism insufficient? For Warnings, identify the actual noncritical defect or unnecessary cost. Require only the smallest effective correction. Risk scenarios without a real basis are not defects; a security risk on a reachable path is graded by impact even if not reproduced. When the user corrects a premise, reassess affected findings and retain the others whose evidence still holds; complete previously omitted checks rather than mechanically issuing PASS.
+
 Deliberately absent: **size/count thresholds**. Task count, file count, wave count, document length are never defects. Context budget is managed per task; a large cohesive artifact is normal.
 
 ### Calibration drills
@@ -380,6 +394,13 @@ Deliberately absent: **size/count thresholds**. Task count, file count, wave cou
 | Main DESIGN has no `Sub-DESIGNs` header, sub-DESIGNs link back via `Parent` and are reachable from the module map | no finding (correct structure) |
 | Sub-DESIGN exists on disk but only the header names it | BLOCKER (D1 — mandatory structure gate) |
 | Business Proposal changes a shipped default and opens a new `proposed/` record naming the superseded decision | no finding (correct partial supersession) |
+| An unreleased product explicitly drops legacy configuration compatibility, actual environments can be adjusted manually, and transition rules and effective-state checks are specified | no finding; requiring automated migration is overdesign (P2/P5) |
+| The new version rejects a removed field still present in an active configuration, but the proposal omits how to clear it before cutover | BLOCKER (P2 — incomplete real delivery path); specify manual transition rules only |
+| New rule precedence conflicts with an existing rule, and two reasonable implementations yield different outbound behavior | BLOCKER (P1 — clarify the contract, no new framework needed) |
+| The reviewer demands a defense layer for possible future multi-tenancy only, with no need in current scope, real paths or mandatory constraints | do not report the missing defense (P5 — hypothetical need); if the proposal introduces the needless layer itself, report a Warning |
+| AC only says to run CI, but neither existing nor planned cases observe the critical changed behavior | BLOCKER (P4 — add minimum sufficient acceptance, not an expanded test system) |
+| A changed default invalidates existing usage guides and configuration examples, but delivery omits their synchronization | grade by actual impact (P3); noncritical documentation drift only is WARNING |
+| The user clarifies that compatibility migration is unnecessary, but other critical contract and acceptance gaps remain | withdraw only the needless compatibility requirement; retain the other findings (independent judgment) |
 | Business Proposal edits an `implemented/` record in place to change a default | BLOCKER (P3 — decision rewritten) |
 | Business Proposal claims the approved scope is complete while a Task-level AC shows a subset | BLOCKER (P4 — partial presented as complete) |
 | Plan derived from an approved Proposal splits work differently than the Proposal sketched, same behavior and boundary | no finding (no second design approval) |
