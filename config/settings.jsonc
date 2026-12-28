@@ -8,13 +8,12 @@
         "/var/folders/**": "allow"
       },
       "bash": {
-        "rm -rf *": "ask",
+        "rm *": "ask",
         "trash *": "ask",
+        "git *": "allow",
         "git reset *": "ask",
-        "*/.tmp/*": "allow",
-        "*/scripts/*": "allow",
-        "* /tmp/*": "allow",
-        "* /private/tmp/*": "allow",
+        "git clean *": "ask",
+        "git stash *": "ask",
         "wopal *": "allow",
         "bash -n *": "allow"
       }
