@@ -7,7 +7,7 @@ Status: implemented
 - **Approved**: <YYYY-MM-DD> — <批准人>
 - **Delivery**: <direct | plan>
 - **Verification**: PASS — <YYYY-MM-DD>
-<!-- 仅实际做过开工前评审时保留 `- **Review**: PASS — <YYYY-MM-DD>`，未做则不写。用户同意收尾后删除详细评审段，原裁决、处置及验收依据仍须可查。 -->
+<!-- 仅实际做过开工前评审时保留 `- **Review**: PASS — <YYYY-MM-DD>`，未做则不写。用户同意收尾后删除详细评审段，保留最终验证结论。 -->
 
 <!-- 迁移时 Proposal 改为 Decision；保留设计依据、原决策及必要理由。Consequences 只写仍约束将来工作的实质性遗留风险与代价：不写验收流水账、不抄测试或门禁结果、不复述交付内容。 -->
 

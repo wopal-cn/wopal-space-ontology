@@ -56,7 +56,7 @@ description: >
 
 - 开工前评审（`df-proposal-review`）完全可选，未经用户确认不自动送审，没做不影响批准。
 - 已通过的 `Review: PASS` 绝不因后续修改被抹掉或降级；复审完全由用户决定。
-- Blocker 必改必验，Warning 修复或经用户接受；别改 Git 历史里的原评审记录。
+- Blocker 必须修复并验证，Warning 修复或由用户接受。每阶段只保留最新评审详情。
 - 部分交付时在 `## Review and Verification` 的 `- **Verdict**:` 下一行加 `- **Scope**: partial — <范围>`，全范围完成前 `Verification` 保持 `PENDING`。
 - **父提案**只记统管范围和依赖顺序，不抄子提案状态；只在总契约批准时改 `approved`、所有子提案都 `implemented` 时改 `implemented`。**每份子提案收尾时检查一次**。
 
@@ -83,7 +83,7 @@ description: >
 
 ### 批准（`proposed` → `approved`）
 规格和验收未就绪不得批准。用户批准后：
-1. 若做过开工前评审：确认问题已处理、详情已进 Git，删 `## Review` 留 `Review: PASS — YYYY-MM-DD`；没做就不写。
+1. 若做过开工前评审：确认问题已处理，删 `## Review` 留 `Review: PASS — YYYY-MM-DD`；没做就不写。
 2. 补 `Approved: YYYY-MM-DD — <approver>` 和 `Delivery: direct | plan`（范围和排除项留在正文）。
 3. 改 `Status: approved`，文件留在 `proposed/`，在所属集成分支单独提交作后续基线。
 

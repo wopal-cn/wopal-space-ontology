@@ -132,7 +132,7 @@ Fixed entry and exit sections; `Design Decisions` is optional:
 
 ### Temporary review records
 
-Pre-implementation review is optional and user-decided; never send a Proposal for review automatically. When arranged, the reviewer writes their own record in the designated business Proposal (implementers do not self-review; the coordinator does not transcribe results). Place the record at the end, before `## References` if present. Keep one section per stage, starting with a single `- **Verdict**: PASS`, `REVISE`, or `BLOCK` line (for partial delivery, place `- **Scope**: partial — <covered range>` on the immediately following line), followed by findings and evidence. Do not record reviewer name, date, or round history in the section body. Use repository-relative paths and run `verify-proposals.py` after writing.
+Pre-implementation review is optional and user-decided; never send a Proposal for review automatically. When arranged, the reviewer writes their own record in the designated business Proposal (implementers do not self-review; the coordinator does not transcribe results). Place the record at the end, before `## References` if present. Update the single section per stage to the latest result, starting with a single `- **Verdict**: PASS`, `REVISE`, or `BLOCK` line (for partial delivery, place `- **Scope**: partial — <covered range>` on the immediately following line), followed by findings and evidence. Do not record reviewer name, date, or round history in the section body. Use repository-relative paths and run `verify-proposals.py` after writing.
 
 - `Status: proposed`: When pre-implementation review is requested, the reviewer writes `Review: PASS | REVISE | BLOCK — YYYY-MM-DD` in the header and details in `## Review`. If no pre-implementation review is requested, omit both `Review` and `## Review`.
 - `Status: approved`: Independent implementation review is required for formal Proposal deliveries; the reviewer writes `Verification` and `## Review and Verification` (without touching `Review`), recording checked version, actual checks/results, findings, and unverified items. If the user requests an optional design re-review after approval, a temporary `## Review` may sit before `## Review and Verification` until that round closes.
@@ -191,7 +191,7 @@ Keep the body and sections as they stood at archiving, plus the `Archived` line.
 ### `proposed` → `approved`
 
 1. Confirm target contracts, scope, and acceptance are finalized under the discussion guide, with no material open choice, and confirm explicit user approval and `Delivery` mode.
-2. If pre-implementation review ran, ensure findings are disposed of, preserve the review details under the `dev-flow` Git checkpoint rules, remove `## Review`, and keep `Review: PASS — YYYY-MM-DD`. If no pre-implementation review ran, leave `Review` omitted.
+2. If pre-implementation review ran, resolve findings, remove `## Review`, and keep `Review: PASS — YYYY-MM-DD`. If no pre-implementation review ran, leave `Review` omitted.
 3. Add `Approved` and `Delivery`, and set `Status` to `approved`.
 4. **Keep the location**: the file stays in `proposed/<class>/`.
 5. **Commit the approved Proposal at approval** on its owning integration branch so it enters the delivery baseline; save the Flow Graph separately when queueing.
@@ -202,7 +202,7 @@ Use this checklist only when the user explicitly asks to withdraw approval. Edit
 
 1. Set `Status` back to `proposed`.
 2. Remove `Approved` and `Delivery`.
-3. Set `Verification` to `PENDING` and remove any inapplicable `## Review and Verification` detail (keep historical evidence in Git and delivery records). Keep any existing `Review: PASS — YYYY-MM-DD` untouched — do not overwrite it to `PENDING` or `SKIPPED`; only a new review round replaces it.
+3. Set `Verification` to `PENDING` and remove any inapplicable `## Review and Verification` detail. Keep any existing `Review: PASS — YYYY-MM-DD` untouched — do not overwrite it to `PENDING` or `SKIPPED`; only a new review round replaces it.
 4. Keep the location.
 
 While back at `proposed`, the Proposal no longer authorizes implementation; once ready, the user approves again via `proposed` → `approved`.

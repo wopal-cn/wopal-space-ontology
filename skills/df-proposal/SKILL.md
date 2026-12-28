@@ -56,7 +56,7 @@ Specify **what to check, how, who runs it, and what passes** per project verific
 
 - Pre-work review (`df-proposal-review`) is optional; never auto-send or block approval if skipped.
 - Never erase or downgrade `Review: PASS` on later edits; re-review is strictly the user's call.
-- Fix and verify Blockers; fix or get user acceptance for Warnings; keep original Git history intact.
+- Fix and verify Blockers; fix or get user acceptance for Warnings. Keep only the latest review details per stage.
 - Partial delivery: add `- **Scope**: partial — <scope>` right after `- **Verdict**:` in `## Review and Verification`; keep header `Verification: PENDING` until full delivery passes.
 - **Umbrella Proposals** record governed scope and dependency order only — never copy children's statuses. Status moves only on overall approval (`approved`) and when every child is `implemented`; check **each time a child closes out**.
 
@@ -83,7 +83,7 @@ Archiving is not a new `Status`; rejection and deletion require separate authori
 
 ### Approval (`proposed` → `approved`)
 Never approve unfinished specs or acceptance criteria. On approval:
-1. If pre-work review ran: ensure findings resolved, details saved in Git, remove `## Review`, keep `Review: PASS — YYYY-MM-DD`. Otherwise omit `Review`.
+1. If pre-work review ran: ensure findings resolved, remove `## Review`, keep `Review: PASS — YYYY-MM-DD`. Otherwise omit `Review`.
 2. Add `Approved: YYYY-MM-DD — <approver>` and `Delivery: direct | plan` (keep scope/exclusions in body).
 3. Set `Status: approved` in `proposed/` and commit it alone on its integration branch as baseline.
 

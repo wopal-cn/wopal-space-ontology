@@ -132,7 +132,7 @@ Archived: 2026-11-22
 
 ### 临时评审记录
 
-开工前评审完全可选、由用户决定，未经确认不自动送审。安排评审时，由评审者本人只在本次指定的业务 Proposal 中写回记录（实施者不自评，主控不代填）。记录放在文末（有 `## References` 时放在其前），每阶段只保留一份，首行只写一个 `- **Verdict**: PASS`、`REVISE` 或 `BLOCK`（部分交付紧接下一行写 `- **Scope**: partial — <覆盖范围>`），随后写意见和证据，不记评审人、日期或轮次历史。证据使用仓库相对路径，写回后执行 `verify-proposals.py` 校验。
+开工前评审完全可选、由用户决定，未经确认不自动送审。安排评审时，由评审者本人只在本次指定的业务 Proposal 中写回记录（实施者不自评，主控不代填）。记录放在文末（有 `## References` 时放在其前），每阶段直接更新为最新一份，首行只写一个 `- **Verdict**: PASS`、`REVISE` 或 `BLOCK`（部分交付紧接下一行写 `- **Scope**: partial — <覆盖范围>`），随后写意见和证据，不记评审人、日期或轮次历史。证据使用仓库相对路径，写回后执行 `verify-proposals.py` 校验。
 
 - `Status: proposed`：用户安排开工前评审时，评审者写头部 `Review: PASS | REVISE | BLOCK — YYYY-MM-DD` 及 `## Review`；未安排则两者都不写。
 - `Status: approved`：正式提案交付必做独立实施评审，评审者写 `Verification` 与 `## Review and Verification`（不覆盖 `Review`），记清受检版本、实际检查、发现和未验证项。若用户在批准后安排设计复审，允许临时保留一轮 `## Review` 排在 `## Review and Verification` 之前，复审结束后删除。
@@ -191,7 +191,7 @@ Archived: 2026-11-22
 ### `proposed` → `approved`
 
 1. 按讨论指南确认目标契约、范围及验收已定稿，无实质未决问题；确认用户明确批准并选择了 `Delivery` 方式。
-2. 若做过开工前评审，确认发现已处置，按 `dev-flow` 的 Git 保存规则保全评审详情，同次改动删除 `## Review` 并保留头部 `Review: PASS — YYYY-MM-DD`；未做评审则不写 `Review` 行。
+2. 若做过开工前评审，确认发现已处置，删除 `## Review` 并保留头部 `Review: PASS — YYYY-MM-DD`；未做评审则不写 `Review` 行。
 3. 追加 `Approved`、`Delivery`，并将 `Status` 改为 `approved`。
 4. **文件位置不变**，留在 `proposed/<class>/`。
 5. **批准时即在所属集成分支提交已批准的 Proposal**，使其进入后续交付基线；入队时另行保存 Graph。
@@ -202,7 +202,7 @@ Archived: 2026-11-22
 
 1. `Status` 退回 `proposed`。
 2. 删除 `Approved` 与 `Delivery`。
-3. `Verification` 设为 `PENDING`，并移除不再适用的 `## Review and Verification` 详情（历史记录留在 Git 和交付记录里）。已有的 `Review: PASS — YYYY-MM-DD` 保持原样，不改为 `PENDING` 或 `SKIPPED`；仅在新一轮评审实际执行时由新结论覆盖。
+3. `Verification` 设为 `PENDING`，并移除不再适用的 `## Review and Verification` 详情。已有的 `Review: PASS — YYYY-MM-DD` 保持原样，不改为 `PENDING` 或 `SKIPPED`；仅在新一轮评审实际执行时由新结论覆盖。
 4. 文件位置不变。
 
 退回期间该提案不再授权实施；就绪后由用户再次按 `proposed` → `approved` 清单批准。

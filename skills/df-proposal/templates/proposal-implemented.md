@@ -7,7 +7,7 @@ Status: implemented
 - **Approved**: <YYYY-MM-DD> — <approver>
 - **Delivery**: <direct | plan>
 - **Verification**: PASS — <YYYY-MM-DD>
-<!-- Keep `- **Review**: PASS — <YYYY-MM-DD>` only when a pre-implementation review actually ran; omit it otherwise. Remove detailed review sections at user-authorized closeout; retain retrievable verdicts, dispositions, and acceptance evidence. -->
+<!-- Keep `- **Review**: PASS — <YYYY-MM-DD>` only when a pre-implementation review actually ran; omit it otherwise. Remove detailed review sections at user-authorized closeout; keep the final verification verdict. -->
 
 <!-- On migration, rename Proposal to Decision; retain design basis, original decisions, and necessary rationale. Consequences records only material residual risks and costs that still constrain future work: no acceptance logs, test or gate results, or restated delivery. -->
 

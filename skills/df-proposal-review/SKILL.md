@@ -110,7 +110,9 @@ PASS: no Blocker or Warning in covered scope. REVISE: Warning(s), no Blocker; th
 
 ## After review
 
-For a formal pre-implementation review of a designated proposal or Plan, the assigned reviewer writes or updates `- **Review**: PASS | REVISE | BLOCK — YYYY-MM-DD` in the header and the latest `## Review` section at the end. Replace prior details only after the coordinator preserves them under `dev-flow`; otherwise report the blocker. Do not commit on the coordinator's behalf. Start the detail with one `- **Verdict**: PASS|REVISE|BLOCK` line, state its basis and any reasons it did not pass, then run the applicable validator. Pre-implementation review is optional and user-decided (whether to review, who reviews, and any re-review or change of reviewer); the coordinator may suggest candidates and prepare materials but never starts review or swaps the reviewer on its own. For an approved document, the user decides whether to review it again in place or explicitly return it to the earlier stage. Report conflicts or missing write access to the coordinator rather than having someone write on the reviewer's behalf. Standalone design-document reviews return a report only.
+- For formal design review, write `Review: PASS | REVISE | BLOCK — YYYY-MM-DD` and `## Review` in the designated Proposal / Plan. Replace the previous round directly. Start with `- **Verdict**: PASS|REVISE|BLOCK`, state the basis, findings and checks, then run the applicable validator.
+- The user decides whether to review, re-review, change reviewers or return an approved document to the earlier stage.
+- Standalone design-document reviews return a report only. Do not commit on the coordinator's behalf. Report actual write-access or file conflicts.
 
 Review does not authorize implementation, approval or status changes. Return findings to the document owner. Re-review fixes and their direct impact; aim to converge in two rounds without hiding grounded findings or reopening accepted choices. The controlling workflow handles approval, implementation and acceptance.
 

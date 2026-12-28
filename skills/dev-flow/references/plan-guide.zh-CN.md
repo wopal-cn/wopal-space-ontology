@@ -8,7 +8,7 @@ Plan 是**一个项目内一份实施的组织指导**，读者是评审的人�
 
 1. **来源明确再写。** Plan 来自已批准且选择 `Delivery: plan` 的提案，或用户明确要求用 Plan 实施的既定设计内普通项目 Issue。本体 Plan 只从本体提案来。以提案目标和验证办法为准，Plan 补任务、顺序和分工，不重复写设计。新 Plan 带 `- **Status**: proposed` 与 `- **Verification**: PENDING`；没有开工前评审就不写 `- **Review**` 行。
 2. **查格式；开工前评审可选。** 运行只读校验（`verify-plan.py <Plan 路径> [--project <id>] --require-review-fields`）。是否安排开工前 Plan 评审及由谁评审完全由用户决定（不自动送审）。安排时由 `df-proposal-review` 审任务覆盖、先后顺序和验证充分性，写入头部 `Review: PASS | REVISE | BLOCK — YYYY-MM-DD` 与 `## Review`（不替用户批准）；用户直接批准则不写 `Review` 行。
-3. **用户批准后列入实施。** 用户批准 Plan 后：若做过开工前评审，先按[交付记录的 Git 保存](delivery.zh-CN.md#交付记录的-git-保存)保全 `## Review`、处置发现、删去 `## Review` 并保留 `Review: PASS — YYYY-MM-DD`。将 `Status` 改为 `approved` 并提交获批 Plan，再登记 Flow Graph 并提交。后续按用户意愿修订安排绝不降级已通过的 `Review`，也不自动退回 `proposed`；仅用户明确退回时才暂停依赖该批准的实施。
+3. **用户批准后列入实施。** 用户批准 Plan 后：若做过开工前评审，处置发现后删除 `## Review`，保留 `Review: PASS — YYYY-MM-DD`。将 `Status` 改为 `approved` 并提交获批 Plan，再登记 Flow Graph 并提交。后续按用户意愿修订安排绝不降级已通过的 `Review`，也不自动退回 `proposed`；仅用户明确退回时才暂停依赖该批准的实施。
    批准与入队完成前按 [dev-flow 正式交付检查](../SKILL.zh-CN.md#正式交付检查)核对本次安排。
 4. **做完后核查并收尾。** 完成任务证据后，由主控按[代码交付指南](delivery.zh-CN.md)报告候选版本、核对用户确认的独立评审及验证、处置发现并完成用户验收和合入。走 Proposal 或 Plan 的工作必须独立实施评审；评审者记录 `Verification` 与当前详情。无 Proposal 或 Issue 来源的既定设计内小修按原授权实施和验证，不要求 Plan 或独立评审；Issue Direct 不设 Plan，但按正式交付评审。即使本任务只改几条技能说明、文档或测试，只要通过 Proposal 或 Plan 发起，就仍须独立评审。一份 Plan 属于一次共享交付，分批 Proposal 的局部范围只在其详情中记录，不分头复验。全部条件满足且用户授权收尾后，Plan 记 `done` 并移入同项目 `done/`，最终 `Verification: PASS`，移除详情，再按交付指南记录及清理。
 

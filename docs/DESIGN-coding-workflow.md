@@ -1,7 +1,7 @@
 # DESIGN — Coding Workflow
 
 > **Status**: Active
-> **Updated**: 2026-12-24
+> **Updated**: 2026-12-28
 > **Parent**: `./DESIGN.md`（ontology overall design: Module Architecture section）
 > **Parent Architecture**: `../../docs/products/wopal-space/DESIGN.md`
 > **Parent Product**: `../../docs/products/wopal-space/PRD.md`
@@ -149,7 +149,7 @@ proposed ──用户批准（开工前评审可选）──▶ approved ──�
 
 评审记录跟随所属文档：Proposal 在分配实施工作区前归集成分支，分配后归实际交付 worktree 及分支；Plan 始终归空间根仓库。主控提审时指定受检版本及写回工作区、分支和路径，评审者核对后本人写回；归属不符或无法写回则报告，不写其他检出的副本。具体规则见[评审记录归属](../skills/dev-flow/references/delivery.md#review-record-location)。
 
-每阶段只保留最新一轮详情。Blocker 解决并验证、Warning 修复或由用户接受且必要验证通过后，该评审阶段通过。批准时删除 `## Review`（做过评审则保留 `Review: PASS — YYYY-MM-DD`）；收尾时删除 `## Review and Verification` 并记录 `Verification: PASS — YYYY-MM-DD`，原裁决与处置依据保留在 Git 历史中。后续按用户意愿修订不降级已通过的 `Review`，也不自动退回 `proposed`；是否复审或退回由用户决定。分批交付的局部详情以 `- **Scope**: partial — <覆盖范围>` 紧接 Verdict 行，整项未通过前 `Verification` 保持 `PENDING`。
+每阶段只保留最新一轮评审详情，复审直接更新，不要求逐轮提交 Git。Blocker 修复并验证、Warning 修复或由用户接受且必要验证通过后，评审阶段通过。批准时删除 `## Review`（做过评审则保留 `Review: PASS — YYYY-MM-DD`）；收尾时删除 `## Review and Verification`，记录 `Verification: PASS — YYYY-MM-DD`。后续修订不降级已通过的 `Review`，是否复审或退回由用户决定。分批交付的局部详情以 `- **Scope**: partial — <覆盖范围>` 紧接 Verdict 行，整项未通过前 `Verification` 保持 `PENDING`。
 
 ### Body Skeleton
 

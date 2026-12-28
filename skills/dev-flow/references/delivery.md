@@ -34,7 +34,7 @@ This guide explains how to take work from start to merge and closeout. Keep it s
 - Resolve findings:
   - **Blocker**: fix and verify;
   - **Warning**: fix and verify, or obtain explicit user acceptance.
-- Once resolved and necessary verification passes, record `reviewResult.status=passed` while keeping the original verdict and fix notes traceable. Finalize the document header as `PASS` at approval or closeout.
+- Once findings are resolved and necessary checks pass, record `reviewResult.status=passed` in Graph. Finalize the corresponding document field as `PASS` at approval or closeout.
 
 ### 4. Fixing issues found during acceptance
 
@@ -57,7 +57,7 @@ Passing review does not mean the user accepts the change or that manual verifica
   - Record `delivery` (`merged` with real `landedCommit`; `pr` with `prUrl`; `no-change` with no manufactured commit).
   - Finalize docs: keep `Verification: PASS — YYYY-MM-DD` (and `Review: PASS — YYYY-MM-DD` if pre-implementation review ran) and remove detailed review rounds. Mark Plans `done` and move to `done/`; move a Proposal to `implemented/` only when its entire approved scope has landed. Verify any follow-up doc commit carries no unreviewed code.
   - When closing a fully delivered Proposal, before recording `done`, use the [`df-proposal` supersession guide](../../df-proposal/references/supersession.md) to check the new Proposal’s stated replacement relationships against what landed. Keep and cross-link partial supersessions. For an archive candidate, tell the user which older Proposal qualifies and why; archive only with explicit authorization. Otherwise retain it, mark the supersession, and report that it was not archived. Moving a Plan into `done/` or closing a Proposal does not authorize archiving an older Proposal.
-  - While the worktree still exists, record `done` and verify the doc and Graph snapshot are committed. After confirming the landed commit matches the branch content (zero unlanded code diff) and full verification passed, closeout authorization covers removing temporary files, the worktree, and the local branch — including squash-merged branches (use `git branch -D` / `--delete-branch` when ancestors differ; do not leave completed proposal branches behind). Record the final review verdict in the landed commit message or finalized doc header before deleting the branch if intermediate rounds must stay readable. Finally remove the completed node and commit the updated Graph. If cleanup fails, keep the `done` node and evidence and retry only the failed step.
+  - While the worktree still exists, record `done` and verify the doc and Graph snapshot are committed. After confirming the landed commit matches the branch content (zero unlanded code diff) and full verification passed, closeout authorization covers removing temporary files, the worktree, and the local branch — including squash-merged branches (use `git branch -D` / `--delete-branch` when ancestors differ; do not leave completed proposal branches behind). Finally remove the completed node and commit the updated Graph. If cleanup fails, keep the `done` node and evidence and retry only the failed step.
   - Abandon an unfinished node only on explicit user request: commit its last real state and abandonment basis before removal, then commit the Graph. Never infer rejection or bypass unmet prerequisites.
 
 ## Review record location
@@ -71,7 +71,7 @@ Passing review does not mean the user accepts the change or that manual verifica
 
 During implementation, the coordinator and reviewer maintain the Proposal and its review record at the location above and integrate it with the delivery; do not write back early to the same-named Proposal in the main checkout. A product umbrella Proposal does not carry implementation reviews in place of its project child Proposals. Do not duplicate Plan implementation review in its source Proposal. Flow Graph remains in the space-root repository.
 
-For registered document-driven deliveries, resolve the record using the Flow Graph's `source` / `planIds` and `worktree.relativePath` / `worktree.branch`, not `targetBranch` for a Proposal in implementation. For every review handoff (including re-review), the coordinator specifies the reviewed version, actual review workspace/branch, and the review record's workspace, branch and exact file path. A fixed snapshot is evidence, not a write-back location. The reviewer checks ownership, version and concurrent edits before writing personally; the coordinator commits on that record's owning branch. If the path or branch conflicts with this rule, the target has changed, write access is missing, or edits conflict, return the report and identify the incomplete write-back. The coordinator resolves the issue and the reviewer completes the write; do not update another checkout's copy.
+Locate registered deliveries using Graph `source` / `planIds` and `worktree`. The coordinator supplies the reviewed version, review workspace, branch and record file. The reviewer checks the target and writes the latest result directly; the coordinator commits at normal delivery milestones. Report mismatched targets, conflicting edits or missing write access rather than editing another checkout.
 
 ## Git checkpoints for delivery records
 
@@ -85,7 +85,7 @@ The coordinator commits each verified milestone locally without asking each time
 | Acceptance, landed verification | Actual outcomes, evidence, and versions (failures included) |
 | Closeout or abandonment | Final docs and Graph; commit again after removing the node |
 
-- **Keep evidence retrievable**: before editing/removing review details or clearing stale verdicts, confirm the original verdict and disposition are already in Git; reviewers do not commit on the coordinator's behalf. Verify the approved source is committed before queueing.
+- **Review records**: keep only the latest verdict and details per stage. Re-review updates them directly, without a separate commit or waiting for the coordinator to save the previous round. Verify the approved source is committed before queueing.
 - **Keep commits clean**: do not commit on every tool call or create empty commits. The Graph is a single file — check `revision`, disk, diff, and staged content before committing, and check `HEAD` afterward. Coordinate concurrent edits or conflicts; never overwrite.
 - **Multi-repo failure recovery**: repos commit separately. If one fails, preserve state, report what committed vs what did not, pause dependent steps, and reconcile Git/docs/Graph before repairing; never replay succeeded steps or overwrite from old snapshots.
 
