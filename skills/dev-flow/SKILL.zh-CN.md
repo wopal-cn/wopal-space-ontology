@@ -31,13 +31,13 @@ description: >
 
 ## 正式交付：先定目标，再定怎么做
 
-优先建议 `direct`，按提案分批实施、验证即可。只有实施组织确需独立任务安排（如复杂协作、并行写集或长周期依赖）时才建议 `plan`；技术难度、项目数量或分批验证本身不是理由。交付方式由用户决定。
+优先建议 `direct`（不拆 Plan，启动后按提案分批实施、验证即可）。只有实施组织确需独立任务安排（如复杂协作、并行写集或长周期依赖）时才建议 `plan`；技术难度、项目数量或分批验证本身不是理由。交付方式由用户决定。对话沟通时须把交付方式（`direct` = 不拆 Plan，还是 `plan`）与开工时机（入队 `pending` 待开工，还是立刻开工）分开表达，不要把 `direct` 译成容易被误解为“立刻动手做”的说法。
 
 每次正式提审和复审均按[评审记录归属](references/delivery.zh-CN.md#评审记录归属)确定写回工作区、分支和文件路径。
 
-1. **确定提案。** 用 `df-proposal` 写清目标、范围、设计决定和验证办法。每项重要变化写明验什么、怎么验、谁来验、怎样算通过。开工前评审（`df-proposal-review`）完全可选、由用户决定：主控可以询问是否需要评审及由谁评审，用户也可以直接批准（未做评审就不写 `Review` 行，未经确认不自动送审）。最终由用户批准提案，并选择 `direct`（直接做）或 `plan`（用 Plan 组织）。既定设计内的 Issue 不必造提案；确认实际实施授权、验证方式和 Direct/Plan 选择即可。
+1. **确定提案。** 用 `df-proposal` 写清目标、范围、设计决定和验证办法。每项重要变化写明验什么、怎么验、谁来验、怎样算通过。开工前评审（`df-proposal-review`）完全可选、由用户决定：主控可以询问是否需要评审及由谁评审，用户也可以直接批准（未做评审就不写 `Review` 行，未经确认不自动送审）。最终由用户批准提案，并选择 `direct`（不拆 Plan）或 `plan`（用 Plan 组织）。既定设计内的 Issue 不必造提案；确认实际实施授权、验证方式和 Direct/Plan 选择即可。
 2. **用 Plan 组织任务（如选 `plan`）。** 从获批且选择 `plan` 的提案，或用户明确要求用 Plan 实施的既定设计内普通项目 Issue 编写 Plan，写清任务、顺序、并行写集和验证办法，运行只读校验（`verify-plan.py <Plan 路径> [--project <id>] --require-review-fields`）。开工前 Plan 评审同样可选，由用户决定（未评审不写 `Review` 行），最后由用户批准 Plan（批准执行安排，不重复审批设计）。Direct 不造 Plan 和任务。
-3. **列入实施安排时登记。** 获批 Direct Proposal、获批 Plan 或明确授权实施的 Issue Direct，默认登记 Flow Graph `pending`，无须另问入队；用户明确暂缓时等待。草稿和未授权实施的 Issue 不登记。批准文档和 Graph 按[交付指南](references/delivery.zh-CN.md#交付记录的-git-保存)在各自仓库及时提交。
+3. **列入实施安排时登记。** 获批 Direct Proposal、获批 Plan 或明确授权实施的 Issue Direct，默认登记 Flow Graph `pending`，无须另问入队；用户明确暂缓时等待。草稿和未授权实施的 Issue 不登记。批准提案（包括选 `Delivery: direct`）只代表入队进入 `pending` 待开工，用户未明确要求开工前不建 worktree、不切 `implementing`。批准文档和 Graph 按[交付指南](references/delivery.zh-CN.md#交付记录的-git-保存)在各自仓库及时提交。
 
 | 在哪查 | 能查到什么 |
 |---|---|

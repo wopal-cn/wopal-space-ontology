@@ -154,12 +154,12 @@ DESIGN 是正式设计文档,提案是对设计的确立或变更。提案阶段
 
 批准后按用户决定调整设计、范围或验证时，保持 `Status: approved` 以及已有的 `Review: PASS — YYYY-MM-DD` 不变——后续修改绝不降级 `Review`，也不自动退回 `proposed`。是否复审完全由用户决定：用户可在已批准状态安排复审，也可以明确要求退回 `proposed`（退回时撤下 `Approved`、`Delivery`，暂停受影响的实施直至重新批准）。Agent 不自动退回、自动重审或覆盖已通过的 `Review`。
 
-`Delivery` 必须由用户选择：
+`Delivery` 必须由用户选择（决定**要不要拆 Plan**，**不**决定何时开工）：
 
-- `direct`：不拆 Plan；本体由 `dev-flow` 公共 SOP 编排，默认按 `ontology-evolution` 指导隔离，只有用户明确授权才在注册目录实施。普通项目使用其自身工作树规则。
+- `direct`：不拆 Plan。批准时只记录 `Status: approved` 并登记 `pending` 待开工节点，用户未明确要求开工前绝不建 worktree 或开始编码；本体由 `dev-flow` 公共 SOP 编排，默认按 `ontology-evolution` 指导隔离，只有用户明确授权才在注册目录实施。普通项目使用其自身工作树规则。
 - `plan`：由 `dev-flow` 编排 Plan/Task；普通项目与本体均可在用户选择时使用 Plan；本体 Plan 只允许 Proposal 来源，不使用 Issue。
 
-按 `dev-flow` 的交付方式指引帮助用户选择，不替用户选路。批准时即在所属集成分支单独提交已批准 Proposal，使其成为后续交付基线；按 `dev-flow` 交付指南保全评审详情、登记及保存 Graph；批准默认包含 Direct Proposal 的入队授权（明确暂缓除外）。完成批准与入队前，按 [正式交付检查](../dev-flow/SKILL.zh-CN.md#正式交付检查)核对本次记录。关联 Plan、提交、评审和验收证据以链接记录，不复制进度表。
+按 `dev-flow` 的交付方式指引帮助用户选择，不替用户选路。发起批准询问时，把「批准与 `Delivery` 选择」和「何时开工」分开表述，避免把 `direct` 混淆为「现在立刻写代码」。批准时即在所属集成分支单独提交已批准 Proposal，使其成为后续交付基线；按 `dev-flow` 交付指南保全评审详情、登记及保存 Graph；批准默认包含 Direct Proposal 的 `pending` 入队授权（明确暂缓除外）。完成批准与入队前，按 [正式交付检查](../dev-flow/SKILL.zh-CN.md#正式交付检查)核对本次记录。关联 Plan、提交、评审和验收证据以链接记录，不复制进度表。
 
 ### 验收前调整
 
