@@ -154,12 +154,12 @@ Check approval conditions under `references/lifecycle.md`. Do not approve an unf
 
 After approval, update the design, scope, or verification as the user directs without revoking approval or downgrading `Review: PASS — YYYY-MM-DD`. Re-review is strictly optional: the user may request another review in place (without changing `Status: approved`), or explicitly ask to return the Proposal to `proposed`. Only an explicit user return removes `Approved` and `Delivery` and pauses affected work until re-approved; never return, re-review, or overwrite a passed `Review` automatically.
 
-The user must choose `Delivery`:
+The user must choose `Delivery` (this decides whether to split a Plan, **not** when to start coding):
 
-- `direct`: no Plan split. Ontology uses the public `dev-flow` SOP and `ontology-evolution` isolation by default; use the registered checkout only with explicit user authorization. Ordinary projects follow their own worktree rules.
+- `direct`: no Plan split. Approval records `Status: approved` and queues a `pending` delivery node only — never create a worktree or start implementing until the user explicitly asks to start. Ontology uses the public `dev-flow` SOP and `ontology-evolution` isolation by default; use the registered checkout only with explicit user authorization. Ordinary projects follow their own worktree rules.
 - `plan`: `dev-flow` organizes Plan/Task. Both ordinary projects and the ontology may use Plan when the user chooses it; the ontology Plan uses only a Proposal source and no Issue.
 
-Help the user choose under the `dev-flow` delivery-mode guidance; never choose on their behalf. At approval, commit the approved Proposal alone on its owning integration branch as the later delivery baseline; follow the `dev-flow` delivery guide to preserve review details and record and save the Graph. Direct Proposal approval includes default registration unless explicitly deferred; apply the [formal delivery check](../dev-flow/SKILL.md#formal-delivery-check) before reporting approval and registration complete. Link related Plans, commits, review and acceptance evidence; do not copy progress tables.
+Help the user choose under the `dev-flow` delivery-mode guidance; never choose on their behalf. When asking for approval in Chinese or English, separate approval/`Delivery` choice from start timing so `direct` is never conflated with "start right now." At approval, commit the approved Proposal alone on its owning integration branch as the later delivery baseline; follow the `dev-flow` delivery guide to preserve review details and record and save the Graph. Direct Proposal approval includes default `pending` registration unless explicitly deferred; apply the [formal delivery check](../dev-flow/SKILL.md#formal-delivery-check) before reporting approval and registration complete. Link related Plans, commits, review and acceptance evidence; do not copy progress tables.
 
 ### Maintain before acceptance
 
