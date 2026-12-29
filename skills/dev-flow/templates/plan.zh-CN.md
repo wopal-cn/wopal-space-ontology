@@ -8,7 +8,7 @@
 - **Verification**: PENDING
 
 <!-- 开工前 Review 可选：没有评审就不写 `- **Review**` 行。安排评审时由评审者写 `- **Review**: PASS | REVISE | BLOCK — YYYY-MM-DD` 与 `## Review`；批准时删 `## Review` 保留 `PASS`，后续修订不覆盖已通过的结论。 -->
-<!-- 走 Plan 的交付必做实施验证（Verification）：初始为 PENDING，由评审者写入 `## Review and Verification`，用户授权收尾时定为 `PASS — YYYY-MM-DD` 并删详情。一份 Plan 属于一次交付，分批局部范围记在分批 Proposal 详情中。使用前删掉模板注释。 -->
+<!-- 走 Plan 的交付必做实施验证（Verification）：初始为 PENDING，由评审者写入 `## Review and Verification`，用户授权收尾时定为 `PASS — YYYY-MM-DD`，归档到 `done/` 时保留最终 `## Review and Verification`。一份 Plan 属于一次交付，分批局部范围记在分批 Proposal 详情中。使用前删掉模板注释。 -->
 
 ## Goal
 

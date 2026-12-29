@@ -130,7 +130,7 @@ Reuse the three dimensions and individual finding format. Identify the repositor
 
 ## After review
 
-- Formal Proposal / Plan implementation review: update `Verification` and `## Review and Verification` in the designated document under [review record location](../dev-flow/references/delivery.md#review-record-location). Record the candidate, scope, verdict, findings and verification results, directly replacing the previous round. Use one record per shared delivery and the partial-scope convention for staged delivery.
+- Formal Proposal / Plan implementation review: update `Verification` and `## Review and Verification` in the designated document under [review record location](../dev-flow/references/delivery.md#review-record-location). Record the candidate, scope, verdict, findings and verification results, directly replacing the previous round. Use one record per shared delivery and the partial-scope convention for staged delivery. At closeout, Proposals remove `## Review and Verification` when moving to `implemented/`, while archived Plans keep their final `## Review and Verification` in `done/`.
 - Issue Direct: return the independent report; the coordinator records the verdict and evidence in Graph. Interim checks, source-free small fixes and repository audits return a report only.
 - Reviewers do not modify implementation code, tests, design or acceptance criteria, commit on behalf of the coordinator, or accept or close delivery for the user.
 

@@ -10,7 +10,7 @@ Plan 是**一个项目内一份实施的组织指导**，读者是评审的人�
 2. **查格式；开工前评审可选。** 运行只读校验（`verify-plan.py <Plan 路径> [--project <id>] --require-review-fields`）。是否安排开工前 Plan 评审及由谁评审完全由用户决定（不自动送审）。安排时由 `df-proposal-review` 审任务覆盖、先后顺序和验证充分性，写入头部 `Review: PASS | REVISE | BLOCK — YYYY-MM-DD` 与 `## Review`（不替用户批准）；用户直接批准则不写 `Review` 行。
 3. **用户批准后列入实施。** 用户批准 Plan 后：若做过开工前评审，处置发现后删除 `## Review`，保留 `Review: PASS — YYYY-MM-DD`。将 `Status` 改为 `approved` 并提交获批 Plan，再登记 Flow Graph 并提交。后续按用户意愿修订安排绝不降级已通过的 `Review`，也不自动退回 `proposed`；仅用户明确退回时才暂停依赖该批准的实施。
    批准与入队完成前按 [dev-flow 正式交付检查](../SKILL.zh-CN.md#正式交付检查)核对本次安排。
-4. **做完后核查并收尾。** 完成任务证据后，由主控按[代码交付指南](delivery.zh-CN.md)报告候选版本、核对用户确认的独立评审及验证、处置发现并完成用户验收和合入。走 Proposal 或 Plan 的工作必须独立实施评审；评审者记录 `Verification` 与当前详情。无 Proposal 或 Issue 来源的既定设计内小修按原授权实施和验证，不要求 Plan 或独立评审；Issue Direct 不设 Plan，但按正式交付评审。即使本任务只改几条技能说明、文档或测试，只要通过 Proposal 或 Plan 发起，就仍须独立评审。一份 Plan 属于一次共享交付，分批 Proposal 的局部范围只在其详情中记录，不分头复验。全部条件满足且用户授权收尾后，Plan 记 `done` 并移入同项目 `done/`，最终 `Verification: PASS`，移除详情，再按交付指南记录及清理。
+4. **做完后核查并收尾。** 完成任务证据后，由主控按[代码交付指南](delivery.zh-CN.md)报告候选版本、核对用户确认的独立评审及验证、处置发现并完成用户验收和合入。走 Proposal 或 Plan 的工作必须独立实施评审；评审者记录 `Verification` 与当前详情。无 Proposal 或 Issue 来源的既定设计内小修按原授权实施和验证，不要求 Plan 或独立评审；Issue Direct 不设 Plan，但按正式交付评审。即使本任务只改几条技能说明、文档或测试，只要通过 Proposal 或 Plan 发起，就仍须独立评审。一份 Plan 属于一次共享交付，分批 Proposal 的局部范围只在其详情中记录，不分头复验。全部条件满足且用户授权收尾后，Plan 记 `done` 并移入同项目 `done/`，最终 `Verification: PASS` 并保留最终 `## Review and Verification`，再按交付指南记录及清理。
 
 Plan 只管自己的批准和任务，不复制实施中、验证中或 Git 字段。一个 Flow Graph 节点可关联同项目、同来源、同工作区的多个已批准 Plan，它们共用一次验收和交付。不同交付之间的依赖由 Graph 记录，节点内由任务顺序表达。
 
@@ -51,7 +51,7 @@ CLI 查询与 Python 校验对共享字段采用相同约定；围栏代码块�
 
 - `Status`：新写 Plan 必填，值为 `proposed`、`approved` 或 `done`。
 - `Review`：**可选**，没有开工前评审就不写这一行（不写 `PENDING` 或 `SKIPPED`）。安排评审时由评审者写 `PASS / REVISE / BLOCK — YYYY-MM-DD` 与 `## Review`；批准时删 `## Review` 并保留 `PASS — YYYY-MM-DD`。后续修订不覆盖或降级已通过的 `Review`。
-- `Verification`：新写 Plan **必填**，初始为 `PENDING`，由评审者写入 `PASS / REVISE / BLOCK — YYYY-MM-DD` 与 `## Review and Verification`，收尾 `done` 时定为 `PASS — YYYY-MM-DD` 并删详情。不可跳过，且不代替用户验收。
+- `Verification`：新写 Plan **必填**，初始为 `PENDING`，由评审者写入 `PASS / REVISE / BLOCK — YYYY-MM-DD` 与 `## Review and Verification`，收尾 `done` 时定为 `PASS — YYYY-MM-DD`，保留最终 `## Review and Verification` 一并归档。不可跳过，且不代替用户验收。
 - 文末每阶段只留最新一轮详情，首行只写一个 `- **Verdict**: PASS|REVISE|BLOCK`。`proposed`/`approved` 上未处置的 `REVISE`/`BLOCK` 须保留详情，`done` 时禁止。一份 Plan 属于一次交付；分批局部范围（`- **Scope**: partial — <覆盖范围>`）记在分批 Proposal 的 `## Review and Verification` 中，不写进 Plan。
 - 新写或更新 Plan 运行 `--require-review-fields` 检查 `Status`、`Verification`、可选 `Review` 及详情一致性（默认检查兼容旧文档，不批量补填）。脚本通过仅证明格式合规，不代表已批准或设计正确。
 

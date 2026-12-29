@@ -57,7 +57,7 @@ python3 .wopal/skills/dev-flow/scripts/verify-flow.py <目标>
 3. **默认入队（`pending`）**：批准的 `direct` 提案、批准的 Plan、或已授权实施的 Issue（`direct`），直接登记为 `pending` 节点（除非用户说暂缓）；草稿和未授权 Issue 不登记。**未获明确开工指令前，停在 `pending`，不建 worktree、不改代码。** 批准文档和 Graph 分别在各自仓库提交。
 
 **记录归属与依赖**：
-- 提案管目标和 `Status`；Plan 管任务勾选；文档头部 `Review`（可选，后续修改不降级 `PASS`）与 `Verification`（初始 `PENDING`，收尾改 `PASS — YYYY-MM-DD` 并删评审详情）都不代替用户批准或验收。
+- 提案管目标和 `Status`；Plan 管任务勾选；文档头部 `Review`（可选，后续修改不降级 `PASS`）与 `Verification`（初始 `PENDING`，收尾改 `PASS — YYYY-MM-DD`；提案归档时删详情，Plan 归档时保留最终 `## Review and Verification`）都不代替用户批准或验收。
 - 同项目、同来源、同工作区、共用一次评审验收和交付的多个已批 Plan，可挂在同一节点；不同来源分开。
 - 连线只表示真实的前置交付，分组或任务勾选不算满足；跨项目按无环顺序推进，未交付的候选不算已满足依赖，独立节点不互等验收。
 

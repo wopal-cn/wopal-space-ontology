@@ -57,7 +57,7 @@ Pass flags per [command reference](references/commands.md#formal-delivery-check)
 3. **Queue (`pending`)**: register approved `direct` Proposals, approved Plans, or authorized `direct` Issues as `pending` by default (unless deferred); never register drafts or unauthorized Issues. **Stay at `pending` — no worktree or coding — until the user explicitly says to start.** Commit approved docs and Graph in their owning repos.
 
 **Ownership and dependencies**:
-- Proposal owns design/`Status`; Plan owns task checkboxes; header `Review` (optional; later edits never downgrade `PASS`) and `Verification` (starts `PENDING`, closes at `PASS — YYYY-MM-DD` with detail removed) never substitute for user approval or acceptance.
+- Proposal owns design/`Status`; Plan owns task checkboxes; header `Review` (optional; later edits never downgrade `PASS`) and `Verification` (starts `PENDING`, closes at `PASS — YYYY-MM-DD`; remove detail on Proposal closeout, keep final `## Review and Verification` on Plan closeout) never substitute for user approval or acceptance.
 - Approved Plans may share one node only when they share project, source, workspace, review, acceptance, and delivery; different sources stay separate.
 - Edges denote real prerequisites only — groups and checkboxes do not satisfy them. Follow acyclic cross-project order; undelivered candidates are not satisfied prerequisites, and independent nodes never wait on each other.
 

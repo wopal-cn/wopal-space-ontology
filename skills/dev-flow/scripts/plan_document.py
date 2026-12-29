@@ -699,7 +699,7 @@ def check_review_fields(content: str, require_fields: bool = False) -> list[str]
                         verification_field_line,
                     )
     elif status == "done":
-        for section in review_sections + verification_sections:
+        for section in review_sections:
             add_mismatch(
                 f"'## {section['name']}' details must be removed once Status is done",
                 section["line"],
@@ -729,6 +729,25 @@ def check_review_fields(content: str, require_fields: bool = False) -> list[str]
                     "record the passing verification after review findings are resolved",
                     verification_field_line,
                 )
+            elif (
+                kind == "verdict"
+                and verification_section is not None
+                and _detail_verdict(verification_section) != verdict
+            ):
+                add_mismatch(
+                    f"Verification header '{verdict}' does not match the "
+                    "'## Review and Verification' verdict "
+                    f"'{_detail_verdict(verification_section)}'",
+                    verification_field_line,
+                )
+        elif (
+            verification_section is not None
+            and _detail_verdict(verification_section) in _UNRESOLVED_VERDICTS
+        ):
+            add_mismatch(
+                "'## Review and Verification' cannot keep an unresolved verdict once Status is done",
+                verification_section["line"],
+            )
     else:
         # Legacy document without a recognized Status: validate any present
         # field against present details, without inventing a stage.

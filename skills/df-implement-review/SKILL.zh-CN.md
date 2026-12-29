@@ -130,7 +130,7 @@ description: >
 
 ## 评审之后
 
-- Proposal / Plan 正式实施评审：评审者按 [评审记录归属](../dev-flow/references/delivery.zh-CN.md#评审记录归属) 更新指定文档的 `Verification` 和 `## Review and Verification`，记录候选、范围、结论、发现及验证结果，直接覆盖上一轮详情。共享交付只写一份，分批交付按局部 Scope 规则。
+- Proposal / Plan 正式实施评审：评审者按 [评审记录归属](../dev-flow/references/delivery.zh-CN.md#评审记录归属) 更新指定文档的 `Verification` 和 `## Review and Verification`，记录候选、范围、结论、发现及验证结果，直接覆盖上一轮详情。共享交付只写一份，分批交付按局部 Scope 规则。收尾归档时，Proposal 迁入 `implemented/` 须清除该详情段，Plan 移入 `done/` 则直接保留最终 `## Review and Verification`。
 - Issue Direct：返回独立报告，由主控在 Graph 记录结论和证据；中途检查、无来源的小修及全仓审计只返回报告。
 - 评审者不修改实施代码、测试、设计或验收标准，不代主控提交，不替用户验收或收尾。
 

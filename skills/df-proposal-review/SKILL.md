@@ -4,130 +4,152 @@ description: >
   Independently review pre-implementation product or project Proposals (including ontology), Plans, PRDs, DESIGNs, and domain glossaries for design, contracts, feasibility, acceptance, and necessary complexity.
 ---
 
-# Proposal Review
+# Proposal and Plan Review
 
-## Review object and authority
+## Role and boundaries
 
-Judge whether the proposal can achieve the user's goal correctly, completely and simply, and whether it is implementable and verifiable. Review substance before facts and format. Stay independent; do not decide product direction. For formal review, first check the write-back target under [dev-flow review record location](../dev-flow/references/delivery.md#review-record-location), then write your own record under After review; the author owns design revisions.
+Use this skill for independent pre-implementation review: judge whether a proposal, plan, or document can achieve the user's goal **correctly, completely, and simply**, and whether it can be built and verified.
 
-Choose the mode from the actual object:
+- **Stay independent**: judge substance before facts and format. Do not decide product direction, edit the author's body text, approve documents, change statuses, or commit Git changes.
+- **Write back your own verdict**: for any formal Proposal or Plan review, confirm the target file under [Review record location](../dev-flow/references/delivery.md#review-record-location), write the verdict directly into that file, and run its validator.
 
-| Mode | Object | Authority and objective |
+## Choose the review mode
+
+Pick the mode from the actual object (for mixed objects, run each applicable mode and merge shared causes):
+
+| Mode | Review object | Core focus |
 |---|---|---|
-| Business Proposal | Product or project Proposal (including ontology) | User goal, higher-level design and rules, existing code, relevant decisions and terminology; assess target specification and acceptance |
-| Plan | dev-flow Plan | Current authorized source, task dependencies and real implementation paths; assess complete goal coverage |
-| Document | PRD, product DESIGN, project/module present-state DESIGN, GLOSSARY | Document kind and its governing skill standards; assess correctness, completeness and quality of intent or current facts |
+| **Proposal** | Product or project Proposal (including ontology) | Whether the goal, design, boundaries, and acceptance are sound and feasible |
+| **Plan** | `dev-flow` implementation Plan | Whether the task split, ordering, and verification fully deliver the approved target |
+| **Document** | PRD, product/present-state DESIGN, GLOSSARY, rules | Quality standards, factual accuracy, and internal consistency for that doc type |
 
-For mixed objects, apply the relevant modes and merge findings sharing a cause. A business Proposal needs no Tasks; a Plan does not reopen approved design decisions. For a Proposal-driven delivery, the current approved Proposal is the sole target authority for the authorized change; unchanged governing design constraints remain binding and the Plan organizes execution. An Issue-derived Plan cites its authorized Issue scope. Legacy-format Plans retain their existing contract while new Plans follow `wopal-plan/v1`. Present-state DESIGN is a delivery artifact and a reference for existing system facts, not an advance specification of a new target. Product PRDs and product DESIGNs retain their forward-looking role.
+**Document boundaries**:
+- An **approved Proposal** is the sole target authority for the authorized change; a **Plan** organizes tasks and execution without re-approving settled design.
+- A **present-state DESIGN** records the system as already built and is synced after implementation. Do not flag an older DESIGN for lacking unshipped behavior, and do not treat an unimplemented Proposal as current fact.
+- **Product PRDs and product DESIGNs** are forward-looking and may describe future plans.
 
-## Verification method
+## General verification method
 
-Read the entire review object, identify its goal, decisions, behavioral boundaries, key paths and acceptance, then list facts, symbols, files and dependencies to verify against actual code, applicable documents and rules. First establish the target-to-behavior-to-acceptance evidence chain; a complete checklist alone is not proof. For detailed procedures, commands and examples, use `references/review-rubric.md`.
+1. **Read first, then verify**: read the entire object, list its goal, key rules, boundaries, and acceptance criteria, then check them against real code, governing docs, and rules. Verify that "goal -> behavior -> acceptance" holds end to end; a filled-out checklist is not proof. See `references/review-rubric.md` for detailed probes.
+2. **Match the actual stage**: judge risk against the current product stage, real users, deployment setup, and confirmed tradeoffs. Do not expand scope for an imagined future scale, and do not use simplicity to drop necessary boundaries, safety rules, or tests.
+3. **Review the actual snapshot**: check the real working-tree content (including uncommitted changes) or the specified revision, and state the checked scope. Uncommitted or unpushed work, normal drafts, and pending build or deployment steps are not defects; report only false premises or missing viable paths.
+4. **Reuse existing validators**: run the mechanical checks instead of repeating them by hand, and never treat a future-stage gate as a current failure:
+   - Plan: `python3 .wopal/skills/dev-flow/scripts/verify-plan.py <plan-path> [--project <id>] [--require-review-fields]`
+   - Proposal: `python3 .wopal/skills/df-proposal/scripts/verify-proposals.py <proposals-root> [--require-review-fields <proposal-path>]`
+   - Docset: `verify-docset.py`
+   - Load `df-proposal`, `dev-doc-master`, or `space-master` when checking doc or rule standards.
+5. **Disclose unverified items**: state clearly what could not be verified. Never guess, present unverified claims as defects, or treat critical unverified checks as passed.
 
-Establish the actual product stage, users, deployment environment, current needs and confirmed tradeoffs before judging risk and delivery requirements. Do not expand the scope for an imagined mature product, future scale or worst-case scenario; do not use simplicity to dismiss necessary contracts, verification or existing safety constraints.
+## Proposal review (P1–P5)
 
-Review the actual working-tree content (including uncommitted changes) or specified revision; state the checked scope. Uncommitted, unpushed or unmerged content, normal draft states, pending installation/build steps and unavailable final-validation environments are not defects by themselves. Report only false premises or a missing viable path to obtain a required resource when needed.
-
-Reuse applicable mechanical gates (`python3 .wopal/skills/dev-flow/scripts/verify-plan.py <Plan path> [--project <id>] [--require-review-fields]`, `verify-proposals.py <root> [--require-review-fields <proposal path>]`, `verify-docset.py`) and actual results. Do not manually repeat proven checks or treat a future gate as a current failure. When reviewing documents or rules, load the owning skills (`dev-doc-master`, `df-proposal`, `space-master`, as applicable) and use their actual SOP and quality requirements. Disclose unverified claims rather than presenting them as defects.
-
-## Business Proposal: five checks
-
-| Check | Focus |
-|---|---|
-| P1 Design correctness, completeness and contracts | The design solves the actual problem; material decisions, domain model, scope and exclusions are clear; check new or changed interface, configuration, data and behavioral contracts per `specification.md` and `practices.md`; settle material design choices without constraining irrelevant implementation freedom |
-| P2 Design basis, implementation and delivery feasibility | Applicable architecture and terminology, inherited or explicitly changed decisions, verified facts, single-project write scope, dependencies and independent delivery feasibility; where applicable, check how existing configuration, data and actual environments transition |
-| P3 Decisions, historical integrity and artifact sync | Final choices and material rationale; discarded options are not implementation alternatives; protect and supersede historical decisions under df-proposal, and identify affected present-state DESIGNs, other authoritative documents, rules and usage materials to synchronize after implementation |
-| P4 Acceptance and risk resolution | Each material contract and affected invariant has falsifiable acceptance at a sufficient boundary; mitigations are contractual, residual risks explicitly addressed |
-| P5 Leanness | Avoid features, compatibility, migration automation, defenses, abstractions, configuration, dependencies or workflow costs without a real need; check replacement cleanup, prefer existing capabilities and recommend simplification only with evidence |
-
-Load `df-proposal` and its `references/specification.md` and relevant `references/practices.md`, plus the applicable `dev-doc-master` contract and glossary standards. Follow rubric §6; independently discover governing documents rather than trusting the Design Basis list. Check confirmed discussion decisions when available. Apply the current skeleton to every non-archived Proposal. Do not require a separate Design Decisions, Alternatives considered or Risks section just to fill a template. When checking P4 acceptance, distinguish two review targets: for Proposals establishing or adjusting a project's verification mechanism, check lowest-cost sufficient proof, current-delivery-only scope, controlled-double boundaries, and missed-run safeguards against `rules/testing.md`; for business or feature Proposals, verify acceptance aligns with the project's existing verification design (or `rules/testing.md` when absent) on layer choice and real entry points.
-
-An unapproved draft may identify open decisions; a material unresolved choice prevents a readiness PASS even if honestly disclosed. For approved Proposals, actual user decisions establish authorization, not valid formatting. Before acceptance, the Proposal owner integrates explicit user-authorized decisions (including expanded scope or a change of direction) under `df-proposal` without duplicate approval. Undecided substantive changes still require the user's decision; disclose unavailable authorization evidence instead of assuming a violation. Protect historical `implemented/` decisions and frozen archives under `df-proposal`.
-
-Use the user's preferred language and clear, concise, affirmative target-state prose. Replace superseded statements, maintain coherent scope, design basis, target contracts, acceptance and material rationale/residual risks, and avoid appended process history or invented alternatives.
-
-Check the verification approach item by item: what to check, how, who runs it, and what counts as passing. Apply df-proposal verification design to check that important lasting contracts have planned repeatable test assets, appropriate layers, and ownership; do not force new cases where existing coverage is sufficient or the check is one-off. When coverage is insufficient, the method is impractical, or automatable work is assigned to the user, explain what should change. Do not pass a proposal while a critical check is unresolved. For cross-project work, apply rubric P4 to dependency direction, acceptance ownership, and executable paths in isolated workspaces.
-
-Distinguish the target design from its delivery method: if direct removal of an old contract is settled and actual environments can transition manually, require only the necessary configuration/data changes, timing, responsibility and effective-state checks, not a compatibility layer or automated migration. Independently check the current contents and ownership of affected documents to confirm the necessary post-implementation sync scope; do not require pre-writing present-state DESIGN during review.
-
-## Plan: four checks
+Load `df-proposal` (plus `references/specification.md` and `references/practices.md`) and `dev-doc-master`. Independently trace governing docs instead of relying solely on the Proposal's own list.
 
 | Check | Focus |
 |---|---|
-| Q1 Coherence | Task ordering and dependencies agree; symbols, data and interfaces have real producers; parallel write sets do not conflict; acceptance has an owner |
-| Q2 Facts | Material premises about paths, symbols, commands, interfaces and existing behavior hold; citations identify current applicable authority |
-| Q3 Coverage and acceptance | Every key authorized behavior has implementation coverage and observable acceptance, including real entry points, significant failures and preserved behavior |
-| Q4 Leanness | Reuse existing capabilities, standard libraries and native mechanisms; avoid needless abstractions or dependencies; remove debt created by replacements |
+| **P1 Design and boundaries** | Solves a real problem; core decisions, scope, and exclusions are clear; new or changed interfaces, config, data, and behavior rules are explicit (no material design left for the implementer to guess, and no micromanaging internal code) |
+| **P2 Basis and feasibility** | Architecture, terms, inherited or changed decisions, and code facts hold; write scope stays within this project; dependencies allow independent delivery; existing config, data, and environments have a viable transition |
+| **P3 Decisions and doc sync** | Final choice and key rationale are clear; rejected options are not left as alternatives; historical `implemented/` records and frozen archives are protected; affected present-state DESIGNs, rules, and usage docs to sync after implementation are identified |
+| **P4 Acceptance and risks** | Every material rule and boundary has falsifiable acceptance (what to check, how, who runs it, what passes); risk mitigations are concrete rules, and residual risks are explicit |
+| **P5 Leanness** | Avoids abstractions, compatibility layers, migration automation, config options, or process overhead without real need; cleans up replaced code/mechanisms; reuses existing capabilities |
 
-Start with Q3 and Q1, then Q2 and Q4. Judge the Plan against current authorization, not an imagined ideal implementation. For a Proposal-derived Plan, internal approaches differing from the Proposal sketch are fine when approved design decisions, behavior, and unchanged governing constraints hold. Existing present-state DESIGN differing from an authorized new target is expected; synchronize DESIGN and rules after implementation under `df-implement`, not by writing future behavior into current docs. A Plan organizes implementation and necessary artifact sync, not a second design approval. `wopal-plan/v1` Plans carry task definitions, stable IDs, and `- [ ] Done` / `- [x] Done` progress. Approval, `Verification`, and optional `Review` live in the Plan header. Implementation status, workspace, user acceptance, and delivery live in Flow Graph. Legacy DESIGN-driven Plans retain their original contract.
+**Judgment notes**:
+- **Clear target state, no filler**: state what the target should be directly; replace superseded text instead of appending process logs, and do not demand empty template sections or invented alternatives.
+- **Authorization follows facts**: drafts may list open items, but unresolved material choices block a PASS. Approved Proposals rely on real user decisions; explicit user adjustments before acceptance can be integrated into the Proposal without re-approval.
+- **Right-sized verification**: check feature Proposals against the project's verification design (or `rules/testing.md` when absent) for proper layers and real entry points; check verification-mechanism Proposals directly against `rules/testing.md`. Do not push automatable checks onto the user. For cross-project work, verify dependency direction and runnable paths in isolated workspaces.
+- **No forced compatibility**: if direct removal is settled and environments can transition manually, require only the config/data steps, order, owner, and post-change check—not a compatibility layer or automated migration.
 
-For public commands and user journeys, check applicable acceptance rules from the real public entry to observable outcomes, material failures and state-safety invariants. Agents run automatable checks; user acceptance is reserved for the small agreed human checks at delivery. Exact test commands may be resolved during implementation when the pass/fail criterion is already decidable. Symbols supplied by existing code or dependencies need no new producer Task.
+## Plan review (Q1–Q4)
 
-## Document: four checks
+Check **Q3 and Q1** first, then **Q2 and Q4**.
 
 | Check | Focus |
 |---|---|
-| D1 Coherence | Sections, terms, ownership, boundaries and related documents agree |
-| D2 Facts | Code, paths, defaults, interfaces, state and failure behavior match actual evidence |
-| D3 Correctness and coverage | For product documents, assess goals, requirements, architecture and feasibility; for present-state DESIGNs, assess actual behavior, responsibilities and contract coverage without inventing future goals |
-| D4 Quality and leanness | Apply the owning skill's structure, semantic coverage, readability, evidence and applicable quality rules; do not duplicate checklists |
+| **Q1 Coherence** | Task order and dependencies agree; interfaces, data, and symbols have real producers; parallel tasks have non-overlapping write sets; acceptance ownership is clear |
+| **Q2 Facts** | Cited file paths, symbols, commands, interfaces, and existing behaviors actually exist; references point to current valid authority |
+| **Q3 Coverage and acceptance** | Every key authorized goal and behavior has task coverage and observable acceptance (covering real entry points, key failures, and regression protection) |
+| **Q4 Leanness** | Reuses existing capabilities, standard libraries, and native mechanisms; cleans up obsolete code and tests created by replacements |
 
-For GLOSSARY, apply `dev-doc-master/references/glossary.md`: check canonical terms, scopes, inherited definitions and agreement with owning contracts; do not impose runtime behavior sections on definitions. Product PRDs and product DESIGNs may describe future plans. Project/module present-state DESIGNs must accurately describe the implemented system. Check current documents against code, applicable rules and related documents, not unimplemented Proposal targets. Use `dev-doc-master` SOP and quality standards. When project, module, directory, documentation or other applicable engineering rules are in scope, check their governing skill standards and consistency.
+**Judgment notes**:
+- **Respect settled design**: for a Proposal-derived Plan, internal implementation choices may differ from the Proposal sketch as long as approved design decisions, behavior, and unchanged governing constraints hold.
+- **Keep ownership clean**: `wopal-plan/v1` Plans own task definitions, stable IDs, `- [ ] Done` / `- [x] Done` checkboxes, and header `Status`, `Verification`, and optional `Review`. Implementation status, workspace, user acceptance, and delivery belong to Flow Graph. Legacy Plans keep their original contract.
+- **Decidable acceptance**: agents run automatable checks; user acceptance covers only small agreed human checks. Exact test commands may be finalized during coding as long as pass/fail criteria are already decidable. Symbols provided by existing code or dependencies need no new producer task.
+- **Write back the verdict**: after a formal Plan review, write the verdict back to the Plan file and run `verify-plan.py` per "Write-back and follow-up" below.
+
+## Document review (D1–D4)
+
+| Check | Focus |
+|---|---|
+| **D1 Consistency** | Sections, terms, ownership boundaries, and related docs agree |
+| **D2 Facts** | Code, paths, defaults, interfaces, state, and failure behavior match real evidence |
+| **D3 Completeness and accuracy** | Product docs cover goals, requirements, and architectural feasibility; present-state DESIGNs cover actual behavior and active contracts |
+| **D4 Quality and leanness** | Meets the owning skill's (`dev-doc-master`, `space-master`, etc.) structure, readability, and quality standards |
+
+For `GLOSSARY`, follow `dev-doc-master/references/glossary.md` to check canonical terms and contract alignment without imposing runtime-behavior sections.
 
 ## Severity
 
-Classify each finding once with a concrete basis, evidence and impact. First distinguish faulty decisions, execution plans, acceptance and current artifact quality; identify the artifact requiring correction.
+Classify each issue once with a concrete **basis, evidence, and impact**. Distinguish design flaws, plan flaws, acceptance flaws, and doc flaws, and name the exact artifact to fix.
 
-- **Blocker:** following the proposal would fail to deliver the goal, break real behavior, introduce a security risk, implement an incorrect design or take an infeasible path; a Business Proposal leaves a material design choice unresolved, omits a critical contract or silently violates an applicable architecture constraint; a Plan materially exceeds current authorization or omits a key goal; critical acceptance cannot prove the outcome; false authorization/completion evidence or tampering with protected historical decisions; factual or mutual inconsistencies in reviewed present-state DESIGNs, active glossary definitions or applicable rules at any tier, or failure to meet their governing skill SOP or quality requirements. A proposal explicitly requiring a deliverable that violates mandatory quality rules also blocks.
-- **Warning:** a noncritical ambiguity or verification gap, stale Proposal wording, or evidenced unnecessary complexity or maintenance cost that does not prevent correct core delivery. An authorized adjustment not yet integrated into the current Proposal is a maintenance warning, not an unauthorized decision.
-- **Info / suggestion:** worthwhile technical alternatives, tradeoffs or simpler approaches that do not require a fix. Omit conventional correct behavior, accepted tradeoffs and personal preferences.
+- **Blocker**: executing as written will miss the goal, break real behavior, introduce a security risk, implement a wrong design, or hit an infeasible path; a Proposal leaves a material design choice open, omits a critical boundary, or silently breaks an upper constraint; a Plan materially exceeds authorization or omits a key goal; critical acceptance cannot catch a failure; fake authorization/completion evidence or tampering with historical decisions; factual errors or mandatory standard violations in docs, glossaries, or rules.
+- **Warning**: does not prevent delivering the core goal, but needs attention—minor ambiguities, noncritical verification gaps, stale wording, or evidenced unnecessary complexity. An explicit user adjustment not yet merged into the Proposal is a maintenance Warning.
+- **Info**: worthwhile alternatives or simpler ideas that do not require a fix. Omit routine correct choices, accepted tradeoffs, and personal preferences.
 
-Do not block because a future step is unfinished; do not downgrade mandatory document/rule quality violations. Leanness alone never blocks without a separate severe defect. Recommend the smallest effective correction, not new workflow or architecture. Unresolved product intent belongs to the user; disclose unverified matters.
+**Blocker self-check**: if executed as written under the actual scope and constraints, which explicit requirement, rule, or acceptance check fails? What is the concrete path and evidence? What is the smallest fix? Never block on speculative future risks, personal preferences, or internal coding details.
 
-Before reporting each Blocker, ask: if the proposal is implemented as written, which material requirement, contract, mandatory rule or acceptance check will fail under the actual constraints and current scope? What evidence and concrete consequence support that claim? What is the smallest sufficient correction? A credible failure need not have occurred already, but must have a real path or applicable constraint; speculative risks, future extensions and personal preferences cannot block. Do not treat internal technical details that can be decided during implementation as missing design.
+## Report format
 
-## Report
-
-Use the user's preferred language for human decision-making first, with enough evidence for the author to locate the issue. Order by actual impact, merge shared causes, omit internal reasoning.
+Write in the user's preferred language so a human can decide quickly, backed by exact locations for the author. Sort by impact, merge shared causes, and omit internal reasoning. Drop empty sections.
 
 ```markdown
-# Proposal review
-Scope: {object, mode, authority/revision}
+# Review Report
+Scope: {object, mode, authority and revision}
 Verdict: PASS | REVISE | BLOCK ({N} Blocker / {N} Warning)
 
 ## Check results
-{For Business Proposals, P1–P5 results with brief evidence; mark unverified or inapplicable items}
+{Required for Proposal mode only: brief P1–P5 results and basis without repeating findings}
 
 ## Blocker
 ### B-01: {plain-language title}
 - Location: {file:line}
-- Problem: {evidence, actual problem and consequence}
-- Fix: {proposal, task or document correction needed}
-- Acceptance: {how to verify the correction}
+- Problem: {evidence, issue, and consequence}
+- Fix: {which document or task to change and how}
+- Acceptance: {how to verify the fix}
 
 ## Warning
 ### W-01: {plain-language title}
-{same information, compactly}
+{same fields, compactly}
 
 ## Other notes
-{only necessary user decisions, unverified matters or uncovered scope}
+{needed user decisions, unverified scope, and reasons}
 ```
 
-Omit empty sections. Keep Business Proposal check results concise without repeating finding details; other modes do not require a check-results table. Apart from those results, Info, positive findings and technical suggestions together take at most one or two sentences; on PASS briefly state what was actually checked. No mandatory line-count estimates, task counts or process statistics. Attempt all applicable checks before a verdict; disclose incomplete checks and their reasons rather than claiming full coverage.
+- **PASS**: no Blocker or Warning in covered scope (briefly state what was actually checked).
+- **REVISE**: no Blocker, one or more Warnings (concludes once fixed or explicitly accepted by the user).
+- **BLOCK**: at least one Blocker; must be fixed and re-verified.
+- Keep Info and closing remarks to one or two sentences; skip mechanical line or task counts.
 
-PASS: no Blocker or Warning in covered scope. REVISE: Warning(s), no Blocker; the coordinator can conclude the review stage after correction or explicit user acceptance. BLOCK: at least one Blocker, which must be resolved and verified. Unverified items are not defects by themselves, but material unverified checks cannot be represented as passed.
+## Write-back and follow-up
 
-## After review
+For any formal **Proposal or Plan** review, the reviewer writes the verdict directly into the reviewed file (Proposal and Plan follow the same mechanism):
 
-- For formal design review, write `Review: PASS | REVISE | BLOCK — YYYY-MM-DD` and `## Review` in the designated Proposal / Plan. Replace the previous round directly. Start with `- **Verdict**: PASS|REVISE|BLOCK`, state the basis, findings and checks, then run the applicable validator.
-- The user decides whether to review, re-review, change reviewers or return an approved document to the earlier stage.
-- Standalone design-document reviews return a report only. Do not commit on the coordinator's behalf. Report actual write-access or file conflicts.
+| Review object | Write-back target | What to write | Required validator |
+|---|---|---|---|
+| **Proposal** | The Proposal file (per [Review record location](../dev-flow/references/delivery.md#review-record-location)) | Header `- **Review**: PASS \| REVISE \| BLOCK — YYYY-MM-DD` + trailing `## Review` | `verify-proposals.py <root> --require-review-fields <proposal-path>` |
+| **Plan** | The matching Plan file in the space-root repo | Header `- **Review**: PASS \| REVISE \| BLOCK — YYYY-MM-DD` + trailing `## Review` | `verify-plan.py <plan-path> [--project <id>] --require-review-fields` |
+| **Standalone doc** (PRD/DESIGN/GLOSSARY) | Report only (no file write-back) | — | `verify-docset.py` when applicable |
 
-Review does not authorize implementation, approval or status changes. Return findings to the document owner. Re-review fixes and their direct impact; aim to converge in two rounds without hiding grounded findings or reopening accepted choices. The controlling workflow handles approval, implementation and acceptance.
+**Write-back rules**:
+- Replace the previous `## Review` directly; keep only the latest round.
+- Start `## Review` with `- **Verdict**: PASS` (or `REVISE` / `BLOCK`), followed by concise basis, findings, and checks.
+- Once the user approves the document, the coordinator removes `## Review` details and keeps only the header `PASS` verdict (never overwritten by later edits).
+- Never commit on the coordinator's behalf; report write-access errors or file conflicts directly.
 
-When the user corrects a judgment or clarifies a constraint, reassess only affected findings and related contracts; explain the basis for withdrawing, downgrading or retaining them. Do not withdraw other evidenced findings merely because the user disputes one, or defend a finding whose basis no longer holds. If the previous review omitted a critical dimension, complete that check and disclose the omission rather than sacrificing independent judgment to agreement or mechanical convergence.
+**Re-review and disputes**:
+- The user decides whether to review, re-review, switch reviewers, or return an approved document to an earlier stage.
+- Re-reviews check only the fixes and their direct impact, aiming to converge within two rounds without hiding grounded issues or reopening settled decisions.
+- When the user corrects a judgment or adds a constraint, reassess only affected findings and explain why each is withdrawn, downgraded, or kept. Do not drop unrelated evidenced findings, and do not defend a finding whose basis no longer holds. If a critical dimension was missed earlier, complete it and state the omission plainly.
 
 ## References
 
-- `references/review-rubric.md` — detailed checks, evidence probes and examples by mode.
+- `references/review-rubric.md` — detailed probes, verification commands, and examples by mode.
 - `df-proposal`, `dev-doc-master`, `space-master` — governing document and rule standards.

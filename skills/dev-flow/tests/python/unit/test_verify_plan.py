@@ -655,6 +655,16 @@ class TestReviewFields(_TempPlanCase):
         path = _plan_file(self.tmp, "app", "feat-done", _sample(
             header=self._header("done", "PASS — 2026-12-16", "PASS — 2026-12-16")), done=True)
         self.validate(path, "projects/app")
+        # Final implementation review details may remain in archived done Plans.
+        path = _plan_file(self.tmp, "app", "feat-done-keep-verification", _sample(
+            header=self._header("done", "PASS — 2026-12-16", "PASS — 2026-12-16"),
+            extra="\n## Review and Verification\n\n- **Verdict**: PASS\n"), done=True)
+        self.validate(path, "projects/app", True)
+        # Mismatched or unresolved Verification details are still rejected on done.
+        path = _plan_file(self.tmp, "app", "feat-done-bad-verification-detail", _sample(
+            header=self._header("done", "PASS — 2026-12-16", "PASS — 2026-12-16"),
+            extra="\n## Review and Verification\n\n- **Verdict**: REVISE\n"), done=True)
+        self.assert_rejected(path, "projects/app", True)
         path = _plan_file(self.tmp, "app", "feat-done-pending", _sample(
             header=self._header("done", "PASS — 2026-12-16", "PENDING")), done=True)
         self.assert_rejected(path, "projects/app")

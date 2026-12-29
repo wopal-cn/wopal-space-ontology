@@ -8,7 +8,7 @@
 - **Verification**: PENDING
 
 <!-- Pre-implementation Review is optional: omit `- **Review**` unless a review runs. When reviewed, the reviewer writes `- **Review**: PASS | REVISE | BLOCK — YYYY-MM-DD` and `## Review`; approval removes `## Review` and keeps `PASS`. Never overwrite a passed `Review` on later edits. -->
-<!-- Implementation Verification is required for Plan deliveries: starts as PENDING, updated by the reviewer in `## Review and Verification`, and finalized to `PASS — YYYY-MM-DD` at closeout (remove `## Review and Verification`). A Plan is one delivery; partial-scope records belong to a staged Proposal, not a Plan. Remove template comments before use. -->
+<!-- Implementation Verification is required for Plan deliveries: starts as PENDING, updated by the reviewer in `## Review and Verification`, and finalized to `PASS — YYYY-MM-DD` at closeout (keep the final `## Review and Verification` in `done/`). A Plan is one delivery; partial-scope records belong to a staged Proposal, not a Plan. Remove template comments before use. -->
 
 ## Goal
 
