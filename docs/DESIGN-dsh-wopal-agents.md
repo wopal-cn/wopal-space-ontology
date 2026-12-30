@@ -12,6 +12,8 @@
 
 `@wopal/dsh-wopal-agents` 是本体交付给 Ellamaka 内置 DSH `0.3.0-rc.1` 运行时的多角色插件包，统一承载 `wopal`、`fae`、`rook` 三个角色的定义与装配、按任务会话授权隔离、空间技能直接发现、受保护的用户偏好配置、模型路由与预设界面接管。
 
+插件的角色与维护能力分离、配置和分发决策见[已交付提案](./proposals/implemented/architecture/2026-12-17-dsh-wopal-agents.md)。
+
 插件遵循宿主分层边界：不持有 DSH 运行时闭包、不修改 Ellamaka 宿主源码、不自建插件管理服务或第二套工作流引擎，也不在本体仓库打包跨引擎公共维护技能（`skills/dsh-doc/` 与 `skills/dsh-upgrade-plugin/` 由本体 `skills` 类目独立分发）。
 
 ## Package Structure and Distribution

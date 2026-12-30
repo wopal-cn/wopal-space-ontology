@@ -1,18 +1,18 @@
 # DSH Wopal Agents 插件重构与跨引擎维护能力
 
-Status: approved
+Status: implemented
 
 - **Class**: architecture
 - **Created**: 2026-12-17
 - **Review**: PASS — 2026-12-20
-- **Verification**: PENDING
+- **Verification**: PASS — 2026-12-30
 - **Approved**: 2026-12-20 — 愚佛
 - **Authorized scope**: 本体 DSH Wopal Agents 插件、三角色装配及会话授权、用户配置和模型路由、公共 DSH 双技能及本体装配、提案所列 AC-1 至 AC-10 的本体侧实施与验证；不授权修改 Ellamaka 宿主、跨仓升级 SOP、Native 引擎、Gateway、真实用户 Profile 或自动安装迁移，跨项目协作和实际用户安装另行授权。
 - **Delivery**: direct
 
 ## Problem
 
-用户需要在 Ellamaka 的 DSH 引擎中使用 Wopal 组织工作、按任务调用 Fae/Rook，并持续优化团队的工具、技能和模型配置。现有本体以独立的 `@wopal/dsh-presets` 声明式包分发三个角色，缺少完整的按角色能力装配与用户配置契约。公共技能发现依赖 .dsh 映射，内置管理技能与被维护的插件捆绑，且多处操作指引随 DSH 升级而过时。历史上模型与压缩路由硬编码也曾造成兼容故障。
+用户需要在 Ellamaka 的 DSH 引擎中使用 Wopal 组织工作、按任务调用 Fae/Rook，并持续优化团队的工具、技能和模型配置。重构前，本体以独立的 `@wopal/dsh-presets` 声明式包分发三个角色，缺少完整的按角色能力装配与用户配置契约。公共技能发现依赖 .dsh 映射，内置管理技能与被维护的插件捆绑，且多处操作指引随 DSH 升级而过时。历史上模型与压缩路由硬编码也曾造成兼容故障。
 
 用户既要在 DSH 正常运行时管理其能力，也要在 DSH 或角色插件无法加载时使用 Ellamaka Native 引擎独立诊断、配置和修复，还可能维护自行安装的官方 DSH。目标是在保持两引擎独立生命周期的前提下，让本体交付可安装、可配置、可进化的 DSH 角色插件和跨引擎维护技能，尽量复用官方运行时及供应链，降低后续升级维护成本。
 
@@ -21,20 +21,20 @@ Status: approved
 - [产品意图](../../../../../docs/products/wopal-space/PRD.md)与[产品架构](../../../../../docs/products/wopal-space/DESIGN.md)：引擎双核心协同、空间本体分发、用户运行态与能力资产分层。保留宿主确定 WOPAL_HOME、用户级 DSH Home 与产品版本独立的契约。
 - [本体主设计](../../../DESIGN.md)、[能力体系](../../../DESIGN-capabilities.md)、[装配模型](../../../DESIGN-assembly.md)、[分发契约](../../../DESIGN-distribution.md)：保留能力池、空间武器库、角色基线、会话增量装配，以及空间同名优先；改变 DSH Bundles and Profile Boundary 中角色预设独立于其他 DSH 插件的目录和包归属。空间通用技能仍经本体 skills 类目分发，用户运行态不提交到本体。
 - [本体进化](../../../DESIGN-evolution.md)、[开发工作流](../../../DESIGN-coding-workflow.md)及[Native 插件设计](../../../DESIGN-wopal-plugin.md)：沿用 ontology-evolution、Proposal 审批、独立评审与交付流程；Native 动态技能装配和现有 Issue/Plan/Task 契约不变。DSH 不复制 Native 专属工具协议。
-- [Ellamaka DSH 设计](../../../../../projects/ellamaka/docs/DESIGN-dsh.md)及[升级 SOP](../../../../../projects/ellamaka/docs/references/dsh-upgrade-sop.md)：产品拥有 Home、Profile、闭包、托管依赖、版本/代际保护、Gateway Adapter 与产品安装供应链。本体拥有角色插件及维护技能；目标增加升级时协同维护技能的契约，不改变产品现有 Home 升代规则。
+- [Ellamaka DSH 设计](../../../../../projects/ellamaka/docs/DESIGN-dsh.md)及[升级 SOP](../../../../../projects/ellamaka/docs/references/dsh-upgrade-sop.md)：产品拥有 Home、Profile、闭包、托管依赖、版本/代际保护、Gateway Adapter 与产品安装供应链。本体拥有角色插件及维护技能；增加升级时协同维护技能的契约，不改变产品现有 Home 升代规则。
 - 技术基线为 Ellamaka 当前锁定的 DSH `0.3.0-rc.1`（官方 tag `dsh-v0.3.0-rc.1`，commit `bb6cdc38265d7e445b9ae6e18ff025cc918a9b87`）。实现以实际目标版本公开 API、配置 Schema 和官方行为为依据，不以参考仓 HEAD 或本机独立安装版本替代。
 
-## Proposal
+## Decision
 
-本体将三角色重构为一个独立 DSH 插件，Host/Client、角色定义和必要的角色专属能力随同一包交付。通用 DSH 维护能力独立于该插件，直接作为两个本体公共技能交付，供 DSH 和 Native 引擎使用。用户可调整共享 Web Profile 中的长期能力名单和模型偏好；Wopal 在创建子会话时按任务装配权限，运行中仅追加技能。插件源码变更仍按既有本体进化流程，经用户显式安装后生效。
+本体以一个独立 DSH 插件交付三角色，Host/Client、角色定义和必要的角色专属能力随同一包交付。通用 DSH 维护能力独立于该插件，直接作为两个本体公共技能交付，供 DSH 和 Native 引擎使用。用户可调整共享 Web Profile 中的长期能力名单和模型偏好；Wopal 在创建子会话时按任务装配权限，运行中仅追加技能。插件源码变更仍按既有本体进化流程，经用户显式安装后生效。
 
-本 Proposal 规定本体侧目标交付，获批后方可实施；Ellamaka 升级 SOP 的调整是单独的跨项目依赖，不授权修改其他仓库。保留其他官方/第三方 Preset、插件、Native 引擎、Gateway、现有 DSH Home 和产品保护机制。不新增 DSH fork、宿主配置写入适配器、第二套插件管理服务、自动安装/迁移机制、空间专属 DSH Profile、通用技能兼容性全面治理或 Gateway 增量工具协议。
+本记录覆盖本体侧交付；Ellamaka 升级 SOP 是独立的跨项目协作契约，不授予其他仓库的修改权限。保留其他官方/第三方 Preset、插件、Native 引擎、Gateway、现有 DSH Home 和产品保护机制。不新增 DSH fork、宿主配置写入适配器、第二套插件管理服务、自动安装/迁移机制、空间专属 DSH Profile、通用技能兼容性全面治理或 Gateway 增量工具协议。
 
 ## Distribution and Runtime Ownership
 
 同一用户产品运行环境（同一 WOPAL_HOME 下实际运行的兼容 DSH 安装）服务多个空间。各空间共享该安装的 Web Profile、已安装插件及用户偏好；会话 cwd 与空间技能来源不同，不形成新的运行环境或安装状态。产品现有多版本分时运行及 Home 保护继续有效。
 
-所有本体正式分发的 DSH 插件包源统一归 `dsh/plugins/<dsh-xxx>/`，目录名以小写 dsh- 开头，与 Package 去除 scope 的名称一致。将 `dsh/agents-presets/` 替换为 `dsh/plugins/dsh-wopal-agents/`，包名 `@wopal/dsh-wopal-agents`，保留角色 ID `wopal`、`fae`、`rook`。每个角色独立维护 DSH persona、preset.patch.yml、角色默认装配及必要专属技能；宿主扩展和客户端扩展属于同一包。已有 `dsh/plugins/dsh-web-fetch-http-fakeip`（`@wopal/dsh-web-fetch-http-fakeip`）符合命名契约，保持独立且不改动。现有 `dsh/plugins/hello-dsh-plugin` 是没有 package.json 的历史 Host/Client 演示源码，含重复嵌套副本，并非可安装发布包；本次明确豁免该既存演示目录，保留原样，不重命名、不补 manifest、不清理副本、不纳入正式发布包清单或安装候选。不得以该例外为新增正式插件包的命名依据。交付后同步 DESIGN-distribution 对正式包与历史演示源码的区别，不合并产品 Gateway Adapter。原四个 DSH 管理技能由后述公共双技能替代，不在新包中保留重复副本。
+所有本体正式分发的 DSH 插件包源统一归 `dsh/plugins/<dsh-xxx>/`，目录名以小写 dsh- 开头，与 Package 去除 scope 的名称一致。角色包源为 `dsh/plugins/dsh-wopal-agents/`，包名 `@wopal/dsh-wopal-agents`，保留角色 ID `wopal`、`fae`、`rook`。每个角色独立维护 DSH persona、preset.patch.yml、角色默认装配及必要专属技能；宿主扩展和客户端扩展属于同一包。已有 `dsh/plugins/dsh-web-fetch-http-fakeip`（`@wopal/dsh-web-fetch-http-fakeip`）符合命名契约，保持独立且不改动。现有 `dsh/plugins/hello-dsh-plugin` 是没有 package.json 的历史 Host/Client 演示源码，含重复嵌套副本，并非可安装发布包；本次明确豁免该既存演示目录，保留原样，不重命名、不补 manifest、不清理副本、不纳入正式发布包清单或安装候选。不得以该例外为新增正式插件包的命名依据。正式包与演示源码的区别见 DESIGN-distribution，不合并产品 Gateway Adapter。原四个 DSH 管理技能由后述公共双技能替代，不在新包中保留重复副本。
 
 插件声明准确的 DSH 兼容范围及共享运行时 peerDependencies，发布实际可加载的 Host/Client 入口、patch、必要资源。产品闭包拥有官方依赖；插件不得携带相互冲突的 DSH/Cordis 核心实例。
 
@@ -176,7 +176,7 @@ Agent 所在引擎与用户要求维护的 DSH 安装实例是独立维度。Nat
 说明应至少覆盖以下稳定产品差异：
 
 - 实际 WOPAL_HOME 默认 ~/.wopal（不是一律固定）；区分空间本体源、产品 DSH Home、用户 Web Profile、产品 `$WOPAL_HOME/dsh/closures/<dshVersion>/` 与已安装用户包。通过运行时 Inspect（如 Runtime.getVersion、Config.listConfigs）及可核验产品/安装锚点定位同版本资料，检查实际 Schema 和 exports；不使用参考仓 HEAD、系统独立 DSH、profile 中偶然存在的 DSH 包或任意 PATH Node/pnpm 代替实际运行时。
-- 开发在可维护源码目录，按实际 manifest/兼容范围/peerDependencies/Bundle/exports/files 及必要 Host/Client 制品、图标和资源检查包。DSH 正常运行且权限允许时使用实际可用的官方 plugin_manager、Inspect 及配置入口；保证 Wopal 装配所需管理工具。Native 或在线工具不可用时使用产品 CLI。CLI 插件管理显式指定 `ellamaka dsh plugin --profile web`，检查 list、remove、add、启停结果；本体本地包明确 file: 绝对源目录。使用经过核验的产品入口及 WOPAL_HOME，不硬编码默认 DSH_HOME，不直接在用户 Profile 运行 pnpm，不误向 ellamaka-tools 安装。官方管理审批、依赖构建审批、Home guard 继续有效。
+- 开发在可维护源码目录，按实际 manifest/兼容范围/peerDependencies/Bundle/exports/files 及必要 Host/Client 制品、图标和资源检查包。DSH 正常运行且权限允许时使用实际可用的官方 plugin_manager、Inspect 及配置入口；保证 Wopal 装配所需管理工具。Native 或在线工具不可用时使用产品 CLI。CLI 插件管理显式指定 `ellamaka dsh plugin --profile web`，检查 list、remove、add、启停结果；本体本地包明确使用稳定版本化 `.tgz` 的 file: 绝对路径。使用经过核验的产品入口及 WOPAL_HOME，不硬编码默认 DSH_HOME，不直接在用户 Profile 运行 pnpm，不误向 ellamaka-tools 安装。官方管理审批、依赖构建审批、Home guard 继续有效。
 - 诊断可使用现有 `ellamaka dsh plugin --profile web list --json`、`ellamaka dsh --dump-config --profile web`、默认配置查询及适用的产品迁移说明。仅读取需要的字段、脱敏凭据。不把 CLI list 的依赖记录当作运行中挂载证据；检查安装来源、版本、实际应用状态、新会话能力和用户配置。必要时使用官方 UI，区分需重启、操作失败、选择启用及实际已激活。
 - 插件配置查真实 Schema、条目 ID、配置所有权及生效层；普通配置用官方机制，秘密用 credentials，角色配置按 User Configuration and Model Routing 契约。Wopal 能查询当前候选工具/技能，调整长期名单、默认角色定义及任务授权并验证；明确何时改本体源码、何时保存 Web Profile，何时只是追加当前会话技能。
 - 升级排障保留官方技能顺序：定位拒绝层、准确包/条目、来源、版本和错误；根据目标版本升级指南及实时接口区分声明不兼容和实际接口破坏。修复可维护源码再打包安装，注册表包选择兼容发行版，闭包/产品故障交对应产品维护；不修改已安装依赖副本或滥用版本豁免。
@@ -186,7 +186,7 @@ Agent 所在引擎与用户要求维护的 DSH 安装实例是独立维度。Nat
 
 本体技能维护使用既有 ontology-evolution、Proposal、授权和验证流程。每次 Ellamaka 内置 DSH 版本升级，必须对比来源/目标精确版本官方两个技能及其引用和模板，优先同步上游内容、复核少量 Ellamaka 专属适配，记录基线来源及适配差异。上游无变更时仍核对兼容性并记录结果，不强制无意义的编辑。
 
-本体负责技能资产、空间装配与实际验证；Ellamaka 项目现有 DSH 升级 SOP 负责将该维护环节纳入调查、升级范围和验收交付，关联本体版本/交付证据。引擎版本更新本身不等于全部升级交付完成。2026-12-29 用户确认将 Wopal Agents 作为 Ellamaka 内置 DSH 升级必检配套插件，保持独立发布及用户显式安装；同时授权两个项目的相关守则、设计与 SOP 文档修订，不授权宿主代码或自动安装变更。每次版本升级须提供目标版本兼容制品、真实隔离环境验证、公共维护技能同步证据及显式用户升级路径，证据缺失不得完成升级发布。SOP 由 Ellamaka 项目独立维护，本 Proposal 不授予其他跨仓写权限。技能检查或同步不引起 Home 升代，不增加自动升级或迁移服务。
+本体负责技能资产、空间装配与实际验证；Ellamaka 项目现有 DSH 升级 SOP 负责将该维护环节纳入调查、升级范围和验收交付，关联本体版本/交付证据。引擎版本更新本身不等于全部升级交付完成。2026-12-29 用户确认将 Wopal Agents 作为 Ellamaka 内置 DSH 升级必检配套插件，保持独立发布及用户显式安装；同时授权两个项目的相关守则、设计与 SOP 文档修订，不授权宿主代码或自动安装变更。每次版本升级须提供目标版本兼容制品、真实隔离环境验证、公共维护技能同步证据及显式用户升级路径，证据缺失不得完成升级发布。SOP 由 Ellamaka 项目独立维护，本记录不授予其他跨仓写权限。技能检查或同步不引起 Home 升代，不增加自动升级或迁移服务。
 
 ## Design Decisions
 
@@ -195,82 +195,11 @@ Agent 所在引擎与用户要求维护的 DSH 安装实例是独立维度。Nat
 - 子会话工具首轮固定、技能运行中可追加。减少工具 Schema 变化的缓存代价，保留技能按需披露；不为保缓存牺牲主控动态插件发现。运行时依赖可用性仍可变化。
 - 公共维护技能采用上游双技能与集中产品适配，不继续四技能私有分发，也不另造单技能体系。维护能力不能与被维护的插件共存亡；上游同步成为产品升级纪律。
 
-## Acceptance criteria
+## Consequences
 
-实施 Agent 在真实 Ellamaka 锁定版本、隔离 WOPAL_HOME/DSH_HOME 和独立官方 DSH 测试安装中验证。优先用官方公开接口与实际测试入口，最小探针用于证明机制，真实会话、安装和恢复用于证明跨组件契约。测试不改真实用户 Profile，不消耗未经授权的付费模型额度；如需真实模型请求，核实测试路由和授权。独立审查者复核交付版本、实际结果与未验证项，用户只负责需要人工判断的界面/体验验收和最终接受。
-
-1. **AC-1 — 本体与分发**：检查包身份、角色 ID、各自定义、Host/Client 制品及实际 file: 安装包资源；检查 dsh/plugins 全部目录，正式包目录及 manifest 名称匹配，既有 dsh-web-fetch-http-fakeip 不变，唯一既存豁免 hello-dsh-plugin 演示目录及副本保持原样且不作为正式发布包或安装候选，相关分发文档明确区分。从隔离 Profile 显式卸载旧包并安装新包，验证仅目标 Web Profile 改变、旧角色包目录/引用清理、依赖共享及其他插件正常。切换空间和本体同步不得自动改变安装。验证从稳定本地安装包 file: 安装，实际依赖声明、锁文件与解析均无临时源码路径；在隔离 Home 删除测试源码后验证重载及官方依赖修复，不重复安装；验证新内容版本递增、同版本不同内容拒绝、相同制品复用、升级成功自动移入统一备份目录（含历史路径、元数据、校验值及无覆盖约束），报告路径及大小、未经明确同意保留、同意后复核再删除；失败或其他 Profile 引用时原地保留、热加载后 Host/Client 新代码生效及用户偏好、会话、凭据和历史授权保留；验证首次安装默认、兼容更新覆盖保留和破坏性变更的明确人工迁移边界；模拟失败/需重启并核对真实状态及产品允许的恢复方式；无新增自动迁移、闭包修改或 Native 改造。
-2. **AC-2 — 角色入口与边界**：在真实 Web 中验证新主会话、尚可切换 Preset 的会话及设置的默认 Preset 三个选择入口，本插件只提供 Wopal 且无重复导航项；其他 Preset、Creator、Coding Tools 偏好、加载与失败状态、会话锁定及原有选择流程保持可用，历史身份、子会话展示及管理诊断不受影响。停用或卸载本插件包后验证官方 `ui-agent-preset` 入口恢复。Wopal 经官方 spawn 委派 Fae/Rook 并收发任务消息，不提供通用无角色 spawn 及 `subagent_codex`/`subagent_claude_code`；Ralph 和通用 Workflow 默认不可调用，用户分别开启、同时开启、分别关闭及恢复默认时，验证官方工具与引擎实际装配、简短界面风险提示、依赖失败诊断及生效代际；普通 PTC 工具执行与其他 Preset 既有工作流能力不受影响。保留官方 fork，验证已完成历史快照、原模型及独立作用域。在官方深度 1 与 2 下验证 Wopal 分身分别无法与可以继续标准委派受控角色，超限实际拒绝、并发受官方设置控制。显式开启的实验模式与标准协作边界区分，Fae/Rook 不因实验开关而获得委派能力；其他路径不绕过受限角色授权。角色 persona/职责正确；测试 Fae/Rook 不能调用控制、授予、插件管理、委派或 fork 工具，Rook 可写自己的审查记录。不可把 UI 隐藏视为调用授权。
-3. **AC-3 — 工具装配**：真实 Preset 和 Agent 下检查三角色默认工具能力及精确名称；通过运行时发现真实第三方/MCP 候选（包括合法插件覆盖内置工具与第三方非 MCP 工具），Wopal 可按需调用，子角色首轮前准备选定工具并真正执行。对未授权、同层注册、晚注册、禁授工具、不可用提供方、按需 loader 和适用 PTC 执行路径进行负向验证，模型 Schema、指引、get/getAll 不得暴露未授权工具，execute 不得接受未授权调用。非法显式工具请求拒绝且无未授权子会话。权限/审批拒绝不可被技能或名单绕过。
-4. **AC-4 — 空间技能与共享双技能**：两个不同空间直接发现各自 .wopal/skills，无 .dsh 软链依赖；同名空间技能目录、正文及资源解析一致，插件私有来源不被替换。验证 Fae/Rook 默认技能、缺失不告警/不阻断、创建时技能授权、运行中只追加技能且只影响指定会话；通过实际 Provider 注册时获得的回调，在追加持久化成功后使缓存失效，验证下一次官方目录及正文可见性一致，失败写入不发布新增授权，兄弟 Agent 不产生无关替换目录，释放/恢复后不依赖旧回调。尝试越权按名加载失败。核对实际 coding.yaml 的双技能默认装配，无虚构 content 装配；Native 与 DSH 在同一空间均通过原生 skill 加载 dsh-doc、dsh-upgrade-plugin 及全部所需相对引用；更新技能不用重装插件，不出现重复入口。
-5. **AC-5 — 会话持久化和恢复**：通过两个专业委派入口并发启动不同授权的真实子会话，验证首轮授权隔离及官方消息继续流程；授权真实按需 MCP 工具并在执行后释放、冷恢复及重启恢复，确认原工具自动重建且可调用，未授权工具与 loader 仍不可见不可执行；通过管理工具向指定后代追加技能后中断/重启恢复原授权，改变用户基线只影响新会话。检查跨树、跨空间、错误角色、重复追加、创建失败、持久写入失败、preparing/failed 或缺失记录、授权追加并发与提供方失效路径，确保无权限扩大、串权或可运行的未授权会话。确认 Agent 释放、轮次结束、压缩不清理记录。检查已有合法历史会话的恢复，不强制迁移旧数据。
-6. **AC-6 — 用户配置**：实际管理入口与 UI 读写同一有效配置；仅修改一个名单或模型字段，确认 Web Profile 稀疏保存、其他字段不变，volatile 更新不重启插件且新会话读新值。测试显式 []、单字段恢复默认、重装及新默认版本：覆盖保留、未覆盖继承。使用官方索引验证仅 Profile、Home config 覆盖（包括空 config、空名单及相同值）、同 ID 不同模块名不匹配、仅非 config Home patch、仅 overlay 遮盖及两层同时覆盖；分别核对诊断状态，遮盖时拒绝保存/重置、Profile/Home/overlay 字节不变、有效值仍来自官方组合。条目重声明、禁用、读取失败、修订冲突、官方回调前拒绝和最终 reconciliation 失败不得误写或谎报生效；来源无法确认时报告不确定。移除高层 config 覆盖后恢复正常 Profile 写入。真实 Web HMR/重组和必要重启后的有效值一致，不污染其他 Preset 或已有授权快照。 实际设置界面无需编辑 JSON 或逗号名单；通过真实能力目录选择、自动单字段保存和恢复默认，验证搜索、缺失项保留、禁授项不可新增、实验与诊断默认折叠以及读取/保存冲突提示。
-7. **AC-7 — 模型路由**：用可观察请求捕获或受控实际路由验证 blank session、首次输入前双向切换 Preset、用户显式选择、Wopal 默认/官方默认、Fae/Rook 任务显式模型/角色默认/官方子 Agent 默认/委派者当前模型的四级优先级、官方模型选择授权、Fork 原模型继承、手动和自动压缩的准确 provider/model（包括 pending 模型切换与最近回答模型不同时）。显式或配置的无效值错误明确、不静默切换；专属默认配置及自动应用不写官方全局默认，官方用户手动选择行为保持不变。已有会话选择在偏好变更后保持。验证压缩配置重组的生效代际及界面提示。 实际模型选择器从 DSH 官方目录获取 Wopal Gateway 的模型及对应思考等级，验证空白 Wopal 会话在首条输入前原生选择器展示实际角色默认、切换 Preset 时恢复相应默认、显式选模优先及无重复模型提示；验证选择、保存、恢复默认、目录变化/失效不覆盖旧值，以及主会话和可继续子会话通过原生界面手动调整模型和思考等级后不改变角色默认偏好；摘要仅选择官方支持的 provider/model。
-8. **AC-8 — 上下文成本**：比较实际模型请求中的角色工具 Schema、指引、技能目录；确认子会话首轮确定工具范围且没有运行中追加工具入口，合法技能追加使用官方增量机制、不主动重写已存在请求前缀；观察支持路由的缓存 token、prefill/TTFT（如有可靠且已授权的测试条件），区分前缀保持证据与实测命中，不承诺性能提升数值。不修改 Gateway 增量协议。
-9. **AC-9 — 跨引擎维护**：以同机隔离的官方独立 DSH 与 Ellamaka 内置版为目标，分别从 Native/DSH Agent 依据两个技能识别真实安装版本、Home、Profile、资料、管理工具或 CLI。测试官方版维护流程、Ellamaka file: 安装/配置/升级排障、非默认 Home、两实例并存与目标不明时的只读行为；验证不改非目标实例。使测试 Wopal Agents 插件缺失或激活失败，Native 不依赖故障 DSH 仍能按产品支持入口诊断并修复/替换，恢复真实 DSH 新会话。配置损坏、版本不兼容、权限拒绝、产品保护及缺少离线编辑入口时如实报告，不绕过保护。独立版实际操作和离线恢复以真实验证判定，不凭文档声称通过。
-10. **AC-10 — 持续维护与交付**：审查两技能与准确上游版本的差异及引用完整性，确认产品适配集中、官方流程保留、无重复旧技能。验证本体角色优化经过既有进化授权、显式安装及新会话生效。跨项目升级 SOP 协作条款必须由对应 Ellamaka 项目确认并形成可核验交付关联；检查发布门禁明确阻断缺少配套兼容制品、验证证据或公共技能同步证据的升级，且不承诺未经验证的未来版本兼容、不新增自动安装；本体交付不擅自修改宿主文件。交付后按实际结果同步本体受影响的现状 DESIGN，不提前写入未实现行为。
-
-### Verification Boundaries
-
-目前已通过的基础可行性验证来自锁定版真实依赖的隔离探针：NativeToolRegistry/setRoot 对合成 Agent scope 的工具可见/执行过滤、实际 MCP stdio 指定工具加载及 loader 隐藏、SkillRegistry 作用域增量隔离、Client Slot 优先级、Settings/ConfigEditor 稀疏名单保存、模拟默认值升级、显式空名单及单字段重置。官方 Settings 在已有 Home 覆盖时选择 Home；新增官方 ConfigEditor.edit 回调探针已验证在官方锁内检查目标 Home 覆盖并拒绝写入，两层文件均不变、尊重有效 Home 值、移除覆盖后正常 Web Profile 保存。仍须在实际 UI/管理入口验证完整修订冲突、复杂覆盖、overlay 及外部非协作编辑，不将基础探针描述为生产实现。
-
-针对独立评审指出的覆盖判定细节，使用 Ellamaka 实际已安装的官方 cordis-plugin-include 和 dsh-app-boot 验证公开导出及 applyEntryPatches 索引：仅 Profile、Home 空 config、Home 显式空名单、同 ID 异模块名、Home 仅 disabled、overlay 同值 config、Home+overlay 共七组均符合上述来源判定（操作 d766bd34-8221-44ba-bf8e-7b9e7f03cac0）。本次为纯索引探针，不代替完整 ConfigEditor 锁内写入、上层重声明、复杂覆盖或回调前拒绝的 AC-6 验收。
-
-新增实际文件系统探针已验证官方 SkillRegistry/FileSystemSkillProvider 在两个独立 scope 中直接发现各自空间 .wopal/skills、同名目录/正文/资源路径一致优先及兄弟/Host 隔离；新增 StorageDomain + JSON 后端探针已验证按 childId 持久保存、并发追加不丢更新、重建宿主后读取及删除持久化。两者验证基础机制，不是完整 Agent 或生产 Web 后端验收。
-
-锁定版真实 Ellamaka Web 组合隔离探针已加载旧 Fae/Rook Preset，并使用官方 spawn/startActivation 的两个预留 childId 并发启动真实 Agent；串行 agent/created 回调通过实际 Agent 作用域 setRoot 安装两个独立名称过滤器。模拟 LLM 捕获的两个首轮请求工具名单分别仅为 read、glob，两次执行均 completed，未调用真实模型。该探针使用 standard 父角色、关闭 PTC、内存授权表，证明创建接入点及首轮工具隔离，不证明完整 Wopal Preset、持久恢复、技能/MCP 授权或所有执行路径。原 Wopal Preset 在关闭 PTC 的诊断环境中因 workflow-ptc/tool-ralph 依赖缺失而不能加载；不据此认定正常 PTC 环境不兼容。
-
-进一步使用实际 Web 组合的官方 StorageDomain/json 后端保存独立 Fae 授权，结束首轮并释放 Agent，关闭及重新打开领域后使用官方 subagents.sendMessage 冷恢复同一 childId。agent/created 回调分别以 startup、resume 来源应用保存的 read 名单，两次模拟模型请求均只有 read；另一个未持久授权的 Rook 在创建回调中拒绝，未发布可运行 Agent、未发出模型请求（探针操作 78eb39e8-951a-461d-ad10-cd243d2c3e4c）。证明实际创建/冷恢复接入点与 Web 持久领域结合可行；仍不等同于宿主进程重启、完整技能/MCP 授权、授权写入失败或所有执行通道验收。
-
-进一步在真实 Web 组合中验证最小角色 Preset、独立 skills 服务组及官方 tool-skill：两个实际 Agent 分别从 alpha/beta 空间 cwd 读取技能；允许技能返回正确正文，未授权技能返回 SKILL_NOT_FOUND；追加仅更新指定 Agent 的目录及正文可见性，兄弟会话不变。原生根工具过滤及公开 system-prompt/assemble 共享 guidance 过滤同时生效，未授权本地工具返回 UNKNOWN_TOOL。通过官方模型选择投影、agent/inbox/claimed 与 agent.model.select 捕获首次模型请求：Wopal 默认、显式选择、空白 Wopal 切出、空白其他角色切入的路由依次为 role-default、explicit、host-default、role-default（探针操作 5663cee5-e538-45a4-b89e-3d382970c30c）。均为模拟 LLM、隔离 Profile，不证明完整生产插件、真实 UI 或所有调用路径。
-
-实验组合探针使用锁定版实际 Web、官方 Preset 注册表及官方 workflow-ptc/tool-ralph/tool-workflow，以不执行程序的 PtcRuntime 测试替身提供依赖。默认关闭、仅 Ralph、同时开启、仅 Workflow、再次关闭五组工具枚举与预期一致，持有旧代际的 scope 保留原组合；旧 Wopal 显示 run_code、旧 Fae/Rook 显示原生工具（操作 d387123c-390a-4962-843c-81bec31fe7c7）。实际 Node PTC 初始化探针被外层 macOS 沙箱拒绝嵌套 sandbox-exec（ca84d355-2e71-42df-b947-dcdbb66702a7），并非已证实的 DSH 不兼容；不将组合探针视为真实 PTC 执行、工作流行为或 HMR 验收。
-
-压缩路由依据锁定版官方 compaction-basic 配置、摘要路由实现及 compaction-loop-repro 等测试确认：完整显式摘要路由优先，未指定时沿用官方最近回答/请求/AgentOptions 顺序；配置按官方非 volatile 组合重组。本提案保留官方算法，实际请求测试列入 AC-7。维护入口已核对 Ellamaka dsh-cli/dsh-official 产品实现及锁定版真实官方 CLI help（隔离 DSH_HOME、托管 Node 24.22.3，操作 9c59166c-5eb3-4fc4-bccc-cedc2416fb87），确认 profile 插件管理、配置查询及官方独立启动入口，未安装、卸载或破坏真实目标；不据此宣称跨引擎恢复已完成。
-
-定稿的关键机制已有公开接口依据及上述基础可行性证据，未发现必须修改 DSH 或 Ellamaka 宿主的前提。真实 PTC 沙箱、完整角色插件的所有执行通道与模型路由、完整持久重启、实际 UI/管理入口、实际 Web HMR、两类目标安装与跨引擎恢复、完整包升级及缓存性能均保留为实施验收，不以探针代替 AC。若独立评审或实施发现官方公开机制不能满足关键契约，或需增加 DSH fork、Ellamaka 宿主接口、额外权限、改变用户可见行为或跨仓改动，停止受影响部分并提交用户决策，不以隐式变更设计继续实施。
-
-证据可追溯性边界：上述操作 ID 是作者探针的执行标识，不是可长期依赖的归档证据；历史冷恢复操作的 MCP 记录当前不可取回。工具/技能/模型组合与实验开关组合的临时探针源码仍在空间 .wopal-space/.tmp 下（分别为 wopal-review-contract.RUJi4dpS/probe.ts、wopal-review-composition.PocBfXve/probe.ts），未形成完整可独立重放的归档环境及原始日志。独立评审可核查公开接口与现存源码，不必采信未独立复验的作者结论；正式 AC-2/AC-3 必须在允许真实 DSH 沙箱初始化的隔离测试环境中执行 PTC，而非以关闭沙箱或模拟运行时结果替代。
-
-## Review and Verification
-
-- **Verdict**: PASS
-- **Scope**: partial — 沿用上一轮（`e27f1c7d`）独立实现评审通过结论，本轮仅复审 `e27f1c7d50786d13b1973e97a4873a6da68fa375..96aee201581f4cb139d387e72e7722c5700870cc` 增量变更及其直接关联影响；其余未测端到端项见下方剩余风险。
-- **Date**: 2026-12-30
-- **Findings**: 0 Blocker / 0 Warning
-- **Candidate**: 全量 `30fbfe473db9aaf326e4497b68c7cdd14820e99c..96aee201581f4cb139d387e72e7722c5700870cc`；本轮增量 `e27f1c7d50786d13b1973e97a4873a6da68fa375..96aee201581f4cb139d387e72e7722c5700870cc`（11 commits / 38 files）；分支 `ontology/wopal-workspace/dsh-wopal-agents`，目标 `space/wopal-workspace`，Flow Graph 节点 `9e31d056-e3ad-4152-b583-726cc3bc90e7`。
-- **Review scope**: 复核设置页可搜索模型/能力选择器改造、`remote.models` 命名空间注入、空白 Wopal 主会话原生模型目录展示（`modelDirectories` 绑定与释放）、实时 Adapter 路由校验（移除 Host 静态目录缓存，改为委派前 `llm.resolveCallConfig` 与首轮认领交由官方 `llm.prepareCall` 拒绝无效路由）、按需 MCP 目录只读暴露、发布与旧制品备份契约文档（DESIGN/AGENTS/双技能）同步，以及对应回归测试与发布制品。
-
-### Review Dimensions
-
-| Dimension | Actual checks | Result |
-| --- | --- | --- |
-| Code correctness | `WopalAgentsSection` / `settings-options` 交互与单字段保存保护、`model-default-view` 对照锁定版 `0.3.0-rc.1` `ModelDirectory.syncInputs()` 语义、`model-routing` 实时 Adapter 预检与首轮认领行为、`capability-registry` 按需 MCP 只读暴露、`remote.models` 与 `modelDirectories` 注入边界 | Passed（增量复审范围） |
-| Code quality | 已废弃缓存/提示辅助函数清理（无残留死代码或孤儿依赖）、`package.json` 版本升至 `1.0.2` 与锁定 peer 约束、`lib/` 产物同步、54 项自动化测试断言有效性 | Passed（增量复审范围） |
-| Delivery quality | 候选提交/分支/Flow Graph 状态一致性、DESIGN / `AGENTS.md` / `AGENTS.zh-CN.md` / `dsh-doc` & `dsh-upgrade-plugin` 中英文同步、提案/规则/文档集/打包门禁 | Passed（部分端到端项仍为剩余风险） |
-
-### Verification Results
-
-**本轮独立执行**
-
-- 核对工作树干净、分支 `ontology/wopal-workspace/dsh-wopal-agents`、HEAD 为 `96aee201581f4cb139d387e72e7722c5700870cc`，增量 `e27f1c7d..96aee201` 为 11 commits / 38 files，未触碰宿主、Native 引擎或真实用户 Profile；Flow Graph 节点 `9e31d056-e3ad-4152-b583-726cc3bc90e7` 处于 `validating` 且 `reviewCommit` 一致、`reviewResult` 为 `null`；`git diff --check` 通过。
-- `fnm exec --using=24 npm test && npm run typecheck && npm run check:lib && npm pack --dry-run --json`：8 个测试文件 / 54 项测试全部通过（含新增 `model-default-view.spec.ts`、实时 `LlmRuntime` 路由/思考等级/拒绝回归及真实 Cordis `Service` 命名空间注入回归）；Host/Client 类型检查通过；`lib/` 与源码构建完全一致；打包产物确认 `@wopal/dsh-wopal-agents@1.0.2` 共 47 个文件（79,023 bytes），无多余文件。
-- 独立对照锁定官方 tag `dsh-v0.3.0-rc.1`（`labs/ref-repos/deepseek-harness`）核实 `ui-model-selection` 的 `ModelDirectory.syncInputs()` 与 `ModelDirectoryResolver`，确认 `model-default-view.ts` 的 `current`、`routable`、`retainedEffort` 及释放恢复逻辑一致，不调用自动选模 RPC、不写全局默认。
-- 机械门禁：`verify-proposals.py`（6 files，PASS）、`verify-agents.py` 对 `dsh-wopal-agents/AGENTS.md` 与 `dsh-web-fetch-http-fakeip/AGENTS.md` 均 PASS、`verify-docset.py --check-sync` 确认代码与 DESIGN 同步通过且本次变更文档无断链。
-
-**复用已有验证证据（内容与环境仍有效）**
-
-- 隔离验证目录 `.wopal-space/.tmp/wopal-agents-verify.6PGIxime` 下的实境验证记录：真实 PTC 执行与沙箱隔离、真实会话 Wopal/Fae/Rook 默认与显式模型选择、手动上下文压缩模型、独立 DSH Web 真实浏览器自动化（预设切换、配置保存与恢复、实验开关、在线卸载重装及用户配置保留）。
-
-### Remaining Risks and Other Notes
-
-- **未完成全面端到端验证项**（非本轮代码缺陷，须在验收/后续维护中知悉）：
-  1. 自动上下文压缩已由 Owner 确认跳过；
-  2. 高级实验工作流（`tool-ralph` / `tool-workflow`）的实际任务执行未做端到端实测；
-  3. 真实外部 MCP 服务异常断连后的恢复路径未做端到端实测；
-  4. 真实跨版本 DSH 升级流程未做端到端演练（Ellamaka 宿主热加载及 pnpm 环境问题已由其他 Agent 单独跟进，不纳入本轮整改）。
-- **轻量观察（非缺陷）**：`model-default-view.ts` 在初始 `/api/wopal-agents/config` 请求尚在途或首次请求失败时，`WopalModelDefaultController` 状态保持 `undefined`，界面会暂不回显全局默认模型以免闪现错误默认，待刷新成功后恢复；符合不误导默认路由的意图。
-- 本轮评审仅回写本提案最新评审结论，未修改实现代码、测试或 Flow Graph，未执行 Git 提交、合并或代替 Owner 验收。
+- 插件与公共维护技能按锁定 DSH `0.3.0-rc.1` 的公开契约交付。后续版本必须重新核对配套兼容性；独立 Web 的在线重装验证不等于 Ellamaka 所有热加载路径或跨版本升级均已验证。宿主热加载与 pnpm 环境的独立整改仍由 Ellamaka 项目负责。
+- 自动压缩沿用官方算法，Owner 确认本次跳过其自动触发实测；高级实验工作流实际任务执行、真实外部 MCP 异常断连后的恢复及真实跨版本升级尚缺完整端到端证据。使用这些场景或进行后续升级时应补充相应验证。独立实施复审通过及本次验收不代表这些未执行场景通过。
+- 已覆盖的角色名单不会自动接收新版新增默认项；用户需主动恢复默认。提示词前缀稳定也不保证真实缓存命中或性能增益。
 
 ## References
 
