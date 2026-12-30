@@ -1,7 +1,7 @@
 # Ontology — Space Soul, Regulations and Capability Genome Toolkit
 
 > **Status**: Active
-> **Updated**: 2026-12-21
+> **Updated**: 2026-12-22
 > **Parent Architecture**: `../../docs/products/wopal-space/DESIGN.md`
 > **Parent Product**: `../../docs/products/wopal-space/PRD.md`
 
@@ -45,6 +45,7 @@ ontology 由装配定义与多类能力资产构成。下表把每个模块映�
 | 命令体系   | 空间维护、进化、文档、开发支持与上下文管理命令          | `commands/`                   | `./DESIGN-capabilities.md`   |
 | 规则体系   | 项目级、空间级与 Agent 专属规则                         | `rules/`                      | `./DESIGN-capabilities.md`   |
 | 插件体系   | wopal-plugin 与 TUI 品牌插件                            | `plugins/`                    | `./DESIGN-wopal-plugin.md`   |
+| DSH 角色插件 | Wopal/Fae/Rook 三角色 DSH 插件包、受保护配置与客户端界面 | `dsh/plugins/dsh-wopal-agents/` | `./DESIGN-dsh-wopal-agents.md` |
 | 辅助脚本   | ontology 维护与开发辅助（仓库资产，不随空间装配物化）    | -                             | `./DESIGN-capabilities.md`   |
 | 分发与物化 | 来源输入、装配 worktree 物化与运行时加载衔接            | -                             | `./DESIGN-distribution.md`   |
 | 进化闭环   | 能力演化、同步与防污染审查                              | `skills/ontology-evolution/`  | `./DESIGN-evolution.md`      |

@@ -1,0 +1,29 @@
+# @wopal/dsh-wopal-agents bundle patch for DSH 0.3.0-rc.1.
+#
+# Profile-scoped overrides:
+# 1) Brand sanitization (hot-reload safe):
+#    - Never patch `system-prompt` non-volatile config (e.g. `includeHarnessIdentity`),
+#      because toggling it restarts `systemPrompt` -> cascades into `agentLoop` teardown
+#      -> disposes all live Agents/Sessions and evicts them from the Web sidebar.
+#      Instead, `src/host/index.ts` dynamically shadows `harness:identity` via
+#      `ctx.systemPrompt.section()` so install/uninstall never restarts `systemPrompt`.
+#    - Disable the leaf `harness-dev-context` plugin (no service dependents).
+# 2) Take over official ui-agent-preset (user decision 2026-12-22):
+#    rc.1 ui-settings-general reads raw ctx.slots.entries('settings.section')
+#    without deduplicating by id, so shadowing 'agent-presets' creates duplicate
+#    nav buttons. Disabling ui-agent-preset lets this plugin own all four preset
+#    surfaces cleanly; disabling/uninstalling this bundle restores the official UI.
+- id: harness-dev-context
+  name: '@deepseek-ai/dsh-harness-dev-context'
+  disabled: true
+
+- id: ui-agent-preset
+  name: '@deepseek-ai/dsh-client-ui-agent-preset'
+  disabled: true
+
+# Stable top-level plugin entry (ID fixed by contract: wopal-agents).
+# Dynamic role registration (wopal / fae / rook), experimental toggles,
+# protected sparse user config, model routing, and client surfaces all bind here.
+- insert:
+    - id: wopal-agents
+      name: '@wopal/dsh-wopal-agents'

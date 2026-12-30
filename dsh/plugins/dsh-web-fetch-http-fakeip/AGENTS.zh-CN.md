@@ -11,7 +11,7 @@ description: 官方 dsh-web-fetch-http 的 @wopal fork 插件——双运行时�
 
 权威文档：
 
-- 上游参考源码（与本包同版本）：`labs/ref-repos/deepseek-harness/`（下称 REF）
+- 上游参考源码（记录的上游版本，与本地发行版本独立）：`labs/ref-repos/deepseek-harness/`（下称 REF）
 - 替换契约：`cordis.patch.yml` 头部注释（禁改 `name`、先 disable 后 insert 新 id）
 
 ## Plugin dependency resolution (highest priority)
@@ -53,8 +53,7 @@ description: 官方 dsh-web-fetch-http 的 @wopal fork 插件——双运行时�
 
 本包无测试链，验证按目标运行时执行：
 
-- ellamaka：`ellamaka dsh plugin --profile web add <dir>` 重装后由用户重启
-  引擎验证（重启永远由用户执行）。
+- Ellamaka：`.wopal/docs/DESIGN-distribution.md` 与 `dsh-doc/references/ellamaka.md` 的分发契约优先于上文历史目录 spec 示例。发布变化后的包须递增独立版本（上游兼容信息另行记录），通过官方管理器从 `$WOPAL_HOME/dsh/plugins/<package name>/<version>/` 安装稳定 `file:` 制品，验证激活与用户资产后按统一分发契约备份已取代且无引用的旧包至 `$WOPAL_HOME/backups/dsh/plugins/`，未经用户明确同意不删除备份。优先热加载；确需重启时只由用户执行。
 - 官方 dsh：在**隔离副本**的 `$DSH_HOME` 下 `dsh web` 启动验证插件树
   零错误；禁止对着任何 live home 做启动实验。
 - 每次修改后核对：`cordis.patch.yml` 的 disable/insert 对与上游 provider id

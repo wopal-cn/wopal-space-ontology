@@ -13,7 +13,7 @@ user's proxy while every other SSRF guard stays intact. This package edits
 
 Authoritative documents:
 
-- Upstream reference source (same version as this package):
+- Upstream reference source (recorded upstream version, independent of the local release version):
   `labs/ref-repos/deepseek-harness/` (REF)
 - Replacement contract: header comment of `cordis.patch.yml` (never change a
   row's `name`; disable the stock row, then insert a new row with a new id)
@@ -67,9 +67,7 @@ Rules that follow:
 
 This package has no test chain; verify against the target runtime:
 
-- ellamaka: reinstall with `ellamaka dsh plugin --profile web add <dir>`,
-  then the user restarts the engine to verify (restarts are always performed
-  by the user).
+- Ellamaka: the distribution contract in `.wopal/docs/DESIGN-distribution.md` and `dsh-doc/references/ellamaka.md` takes precedence over historical directory-spec examples above. Increment the independent package version for changed releases (record upstream compatibility separately), install the stable `file:` archive from `$WOPAL_HOME/dsh/plugins/<package name>/<version>/` using the official manager, verify activation and user assets, then move superseded unreferenced archives to `$WOPAL_HOME/backups/dsh/plugins/` according to the distribution contract and never delete backups without explicit user consent. Prefer hot reload; only the user restarts the engine when required.
 - Official dsh: boot `dsh web` under an **isolated copy** of `$DSH_HOME` and
   verify a zero-error plugin tree; never run boot experiments against any
   live home.

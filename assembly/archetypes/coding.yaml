@@ -30,6 +30,8 @@ skills:
   - context-manage
   - codex-with-chatgpt
   - colab-operator
+  - dsh-doc
+  - dsh-upgrade-plugin
 
 # 声明该空间加载的规则
 rules:

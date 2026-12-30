@@ -10,6 +10,7 @@ description: WopalSpace soul, regulations, and capability gene toolkit — agent
 - DESIGN: `.wopal/docs/DESIGN.md`
 - Parent Rules: `.wopal-space/REGULATIONS.md`
 - Plugin Rules: `.wopal/plugins/wopal-plugin/AGENTS.md`
+- DSH Plugin Rules: `.wopal/dsh/plugins/dsh-wopal-agents/AGENTS.md`
 
 ## Architecture and Directories
 
@@ -20,6 +21,7 @@ description: WopalSpace soul, regulations, and capability gene toolkit — agent
 | `skills/` | 技能定义；脚本放在各 skill 的 `scripts/` 中 |
 | `commands/` | 命令定义；`commands/wopal/` 存放 Wopal 专属命令 |
 | `plugins/wopal-plugin/` | ellamaka 插件；内部架构和代码规则看子模块 AGENTS |
+| `dsh/plugins/` | DSH 插件包目录（如 `dsh/plugins/dsh-wopal-agents/`）；具体规则见各包 AGENTS |
 | `assembly/` | 装配定义：类型装配单、空间骨架、渲染模板 |
 | `scripts/` | ontology 维护、git hooks 与辅助自动化脚本 |
 | `config/` | 空间级 ellamaka 配置层 |

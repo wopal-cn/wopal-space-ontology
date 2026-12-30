@@ -11,6 +11,7 @@ maintenance: Maintain only when a long-lived constraint appears that neither cod
 - DESIGN: `.wopal/docs/DESIGN.md`
 - Parent Rules: `.wopal-space/REGULATIONS.md`
 - Plugin Rules: `.wopal/plugins/wopal-plugin/AGENTS.md`
+- DSH Plugin Rules: `.wopal/dsh/plugins/dsh-wopal-agents/AGENTS.md`
 
 ## Architecture and Directories
 
@@ -21,6 +22,7 @@ maintenance: Maintain only when a long-lived constraint appears that neither cod
 | `skills/` | Skill definitions; scripts live in each skill's `scripts/` |
 | `commands/` | Command definitions; `commands/wopal/` holds Wopal-specific commands |
 | `plugins/wopal-plugin/` | ellamaka plugin; see sub-module AGENTS for internal architecture and code rules |
+| `dsh/plugins/` | DSH plugin packages (e.g. `dsh/plugins/dsh-wopal-agents/`); see package AGENTS for rules |
 | `assembly/` | Assembly definitions: archetypes, space schemas, render templates |
 | `scripts/` | Ontology maintenance, git hooks, and auxiliary automation scripts |
 | `config/` | Space-level ellamaka configuration layer |

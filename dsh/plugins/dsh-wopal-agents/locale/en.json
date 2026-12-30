@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Wopal Agents",
+    "description": "WopalSpace multi-role plugin (wopal / fae / rook) with scoped tool and skill grants, protected Web Profile config, model routing, and preset UI surfaces.",
+    "detail": "docs/DETAIL.md"
+  }
+}

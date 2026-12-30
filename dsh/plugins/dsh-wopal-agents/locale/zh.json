@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Wopal Agents",
+    "description": "WopalSpace 多角色插件（wopal / fae / rook），提供按任务工具与技能授权、受保护的 Web Profile 配置、模型路由与预设界面接管。",
+    "detail": "docs/DETAIL.md"
+  }
+}

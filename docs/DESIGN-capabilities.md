@@ -1,7 +1,7 @@
 # DESIGN — Capability System
 
 > **Status**: Active
-> **Updated**: 2026-12-16
+> **Updated**: 2026-12-22
 > **Parent**: `./DESIGN.md`（ontology overall design: Module Architecture section）
 > **Parent Architecture**: `../../docs/products/wopal-space/DESIGN.md`
 > **Parent Product**: `../../docs/products/wopal-space/PRD.md`
@@ -75,6 +75,8 @@ Agent soul 是角色级的，与空间类型无关。ellamaka 启动时扫描 `.
 
 本体资产的全部维护面由 `ontology-evolution` 技能单点拥有：能力进化的完整流程，以及本体维护操作（`ontology sync` / `space sync` / 原生 Git/GitHub PR / 能力装配增删）的执行协议。`space-master` 只保留路由职责——把本体相关请求导向 `ontology-evolution`，不重复维护规范；`wopal/ontology-maintain` 命令是薄触发入口，加载该技能后按其协议执行，自身不承载规范。
 
+跨引擎 DSH 维护能力以两个独立公共技能交付：`skills/dsh-doc/`（技术知识、开发、安装、配置与验证）和 `skills/dsh-upgrade-plugin/`（插件兼容、升级、排障与恢复），基线取自上游 `dsh-v0.3.0-rc.1`（`bb6cdc38265d7e445b9ae6e18ff025cc918a9b87`）。两者随本体 `skills` 类目物化到 `.wopal/skills/`，可被 Native 与 DSH 引擎同时消费，不随 `@wopal/dsh-wopal-agents` 插件打包。Ellamaka 的路径、安装、配置、角色装配与离线限制集中在 `skills/dsh-doc/references/ellamaka.md`；两个技能在写入前均先确认唯一目标安装实例（Ellamaka 内置版或官方独立版）。
+
 ## Command System
 
 | 类别 | 命令 | 载体 |
@@ -110,6 +112,7 @@ Agent soul 是角色级的，与空间类型无关。ellamaka 启动时扫描 `.
 | `wopal-plugin` | 规则注入、任务委派、记忆系统、上下文管理、Skill 动态装配 | `./DESIGN-wopal-plugin.md` |
 | `tui-ellamaka` | WopalSpace 模式的 TUI 品牌元素与主题 | `./DESIGN-wopal-plugin.md` |
 | `dsh-adapter` | 把 DSH 工具容器投影到 ellamaka 工具注册表；同名条目存在时由 Ellamaka 内置实现优先接管 | `../../projects/ellamaka/docs/DESIGN-dsh.md#internal-adapter` |
+| `@wopal/dsh-wopal-agents` | DSH `0.3.0-rc.1` 三角色插件（`wopal`/`fae`/`rook`）、会话授权隔离、受保护配置与 Preset 界面接管 | `./DESIGN-dsh-wopal-agents.md` |
 
 每次 plugin invocation 以 `PluginInput.wopalSpaceRoot` 作为唯一空间根来源，字段缺失表示非 WopalSpace instance。插件目录随装配单声明的段物化为 settings 条目，行为参数走 `wopal.pluginConfig.<插件名>`；具体字段、默认值与加载钩子归各插件的详细设计。
 

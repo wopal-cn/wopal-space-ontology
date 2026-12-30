@@ -1,7 +1,7 @@
 # DESIGN — Assembly Model
 
 > **Status**: Active
-> **Updated**: 2026-12-16
+> **Updated**: 2026-12-22
 > **Parent**: `./DESIGN.md`（ontology overall design: Module Architecture section）
 > **Parent Architecture**: `../../docs/products/wopal-space/DESIGN.md`
 > **Parent Product**: `../../docs/products/wopal-space/PRD.md`
@@ -72,6 +72,8 @@ skills:
   - dev-flow
   - agents-collab
   - git-worktrees
+  - dsh-doc
+  - dsh-upgrade-plugin
 
 # 该空间加载的规则（文件须显式扩展名）
 rules:
@@ -97,7 +99,7 @@ plugins:
 
 # 类目之外的任意目录与文件：通用路径装配（见 Generic Path Assembly）
 paths:
-  - dsh # 整个 dsh 目录（dsh/ 与 dsh/* 等价）
+  - dsh # 整个 dsh 目录（含 dsh/plugins/ 下的 DSH 插件包源码；dsh/ 与 dsh/* 等价）
   # - docs/notes.md        # 单文件须显式扩展名
   # - scripts/emt.noext    # 无扩展名文件用 .noext 标记
 ```

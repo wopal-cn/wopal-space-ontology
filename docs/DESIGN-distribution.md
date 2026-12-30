@@ -1,7 +1,7 @@
 # DESIGN — Distribution
 
 > **Status**: Active
-> **Updated**: 2026-12-10
+> **Updated**: 2026-12-30
 > **Parent**: `./DESIGN.md`（ontology overall design: Module Architecture section）
 > **Parent Architecture**: `../../docs/products/wopal-space/DESIGN.md`
 > **Parent Product**: `../../docs/products/wopal-space/PRD.md`
@@ -81,15 +81,20 @@ ontology 通过 `assembly/schemas/` 下的类型骨架与 `assembly/templates/` 
 
 共享 setup 自动创建用户级 `agents/skills/rules/commands` 目录，但不把 ontology 的 agents/skills/rules/commands/plugins 整体 symlink/copy 到用户级目录。Ontology 内容通过对应空间的装配 worktree 分发；用户自己安装的全局能力保持独立。Runtime 仍可扫描 `$WOPAL_HOME/plugins` 等由其 owning 安装流程创建的全局来源，但 Setup 不因此自动创建或填充这些目录。
 
-DSH preset 是声明式 bundle，源位于 ontology `dsh/agents-presets`（`@wopal/dsh-presets`），按目标产品的标准供应链快照安装到选定 profile；不依赖全局 `.agent-presets` 链接。
+DSH 角色插件源位于 ontology `dsh/plugins/dsh-wopal-agents/`（包名 `@wopal/dsh-wopal-agents`），按目标产品的标准供应链快照安装到选定 Web Profile；不依赖全局 `.agent-presets` 链接。角色会话按自身 `cwd` 直接发现所属空间的 `.wopal/skills/`，不依赖 `.dsh/skills` 软链接。
 
 ### DSH Bundles and Profile Boundary
 
 本体仓库的 DSH 资产与宿主运行态 Profile 严格分层：
 
-1. **本体能力资产**：`dsh/` 目录维护跨版本的声明式预设包（`dsh/agents-presets`，包名 `@wopal/dsh-presets`）与扩展插件包（`dsh/plugins/*`，如 `dsh-web-fetch-http-fakeip`、`hello-dsh-plugin`）。这些包把 `@deepseek-ai/*` 声明为兼容版本范围的 `peerDependencies`（如 `^0.2.0-rc.2`），不锁定单一预发布版本，也不在本体仓库维护 `dsh/profiles/` 基线目录。
-2. **宿主 Profile 初始化**：`$WOPAL_HOME/dsh/home/profiles/<profile>/`（`web` 与 `ellamaka-tools`）的目录结构、初始 `package.json`、`cordis.patch.yml`、`pnpm-workspace.yaml` 与 `cordis.yml` 合成根锚点由 Ellamaka CorePreparation（`@wopal/ellamaka-cordis`）在产品启动准备阶段通过官方 `initProfile` 初始化与管理（详见 `../../projects/ellamaka/docs/DESIGN-dsh.md#dependency-closure-and-runtime-ownership`）。
-3. **标准供应链安装**：当用户或空间启用本体提供的 DSH 预设或插件包时，通过目标产品标准的 DSH 插件供应链（以 `file:` 本地包快照方式）安装到对应 profile 中。禁止对 profiles 根目录或插件包进行跨目录软链接。
+1. **本体正式插件包**：所有本体正式分发的 DSH 插件包源统一归 `dsh/plugins/<dsh-xxx>/`，目录名以小写 `dsh-` 开头并与 package 去除 scope 后的名称一致：
+   - `dsh/plugins/dsh-wopal-agents/`（`@wopal/dsh-wopal-agents`）：三角色（`wopal` / `fae` / `rook`）Host/Client 插件包（详见 `./DESIGN-dsh-wopal-agents.md`）。
+   - `dsh/plugins/dsh-web-fetch-http-fakeip/`（`@wopal/dsh-web-fetch-http-fakeip`）：符合命名契约的独立插件包，保持独立维护。
+   `@wopal/dsh-wopal-agents` 通过 `engines.dsh` 和 DSH 同行依赖精确锁定 Ellamaka 支持的版本，见[角色插件的分发契约](./DESIGN-dsh-wopal-agents.md#package-structure-and-distribution)。`@wopal/dsh-web-fetch-http-fakeip` 独立声明自己的依赖兼容范围。本体仓库不维护 `dsh/profiles/` 基线目录。
+2. **既存豁免演示目录**：`dsh/plugins/hello-dsh-plugin/` 是不含 `package.json` 且含嵌套副本的历史 Host/Client 演示源码，仅保留原样供参考，明确豁免于正式插件包命名与发布清单之外，不作为可安装发布包或安装候选，也不得作为新增正式插件包的命名依据。
+3. **宿主 Profile 初始化**：`$WOPAL_HOME/dsh/home/profiles/<profile>/`（`web` 与 `ellamaka-tools`）的目录结构、初始 `package.json`、`cordis.patch.yml`、`pnpm-workspace.yaml` 与 `cordis.yml` 合成根锚点由 Ellamaka CorePreparation（`@wopal/ellamaka-cordis`）在产品启动准备阶段通过官方 `initProfile` 初始化与管理（详见 `../../projects/ellamaka/docs/DESIGN-dsh.md#dependency-closure-and-runtime-ownership`）。
+4. **角色插件的 Web 安装**：用户通过目标产品的 DSH 插件管理入口显式安装 `@wopal/dsh-wopal-agents`，将 `file:` 本地包快照安装到目标 Web Profile。本体和其他本地 DSH 插件统一将已验证的可安装包（npm `.tgz`）保存至目标 `$WOPAL_HOME/dsh/plugins/`，目录固定为 `$WOPAL_HOME/dsh/plugins/<package.json name>/<version>/`，其中有 scope 的包名按原有 scope/name 分目录；例如 `plugins/@wopal/dsh-wopal-agents/1.0.1/`。保存 npm 原名 `.tgz`、来源提交、目标 DSH 兼容声明及 SHA256 元数据，不把提交号或 DSH 版本拼进版本目录。每个包名与版本对应唯一发布内容，禁止覆盖或以另一目录发布不同内容。Agent 从本体或交付 worktree 构建打包，再从该稳定位置使用官方 `file:` 安装，作为同一次授权安装任务完成。禁止直接引用源码目录（含临时 worktree）、`link:` 或运行态源码软链接。该目录只保存安装包，不是第二套插件管理器，不保存用户配置或运行数据；注册表插件仍按官方注册表机制安装。Profile 不随空间切换或本体同步自动更新。
+5. **发布和更新纪律**：发布方核对源码提交、包版本、目标 DSH 版本，完成构建、测试和实际打包文件检查，保存独立安装包并核对包身份、来源提交、DSH 兼容声明及校验值；Git 仍是本体源码真相源。用户授权后，运行中优先使用目标 Profile 的官方插件管理器卸载旧包、安装新快照并热加载；引擎停止时才通过产品 CLI 离线操作。本体维护的插件每次发布有变化的包内容（包括代码、默认配置、依赖或兼容声明）均须在源码 `package.json` 递增独立的 SemVer 版本并提交：兼容修复升 Patch、兼容功能升 Minor、不兼容公共契约升 Major；已验证完全相同的制品可复用原版本，无需重复打包或重装。发布前核对 Git 来源、目标 Home 的已安装版本和已有制品（含已备份）版本，避免并行分支重复占用版本；同版本不同内容或来源不明则停止，不修改安装目录里的 manifest，不以改目录名替代升版。更新前确认无活动任务，检查实际用户配置与存储是否兼容，备份需要改动的用户数据；安装包只替换程序，不覆盖用户配置、会话、授权等资产。安装失败或激活异常时报告实际残留状态，按用户授权恢复兼容版本及受影响的配置。破坏性变更先走模块定义的人工迁移流程，不借安装过程隐式转换用户数据。仅在管理器返回 `restart-required` 或诊断确认无法热加载时请求用户重启。安装验收须核查 Profile 依赖声明、锁文件、实际解析目录及后续依赖修复均独立于源码 checkout；安装完成后原始源码目录可删除，不需在合并后重复安装，也不改变正常 worktree 清理流程。升级期间保留旧制品直到新版本实际激活、功能及用户资产验证成功。随后由同一次授权安装任务的 Agent 自动将同包已取代且无引用的受管旧制品及元数据移至 `$WOPAL_HOME/backups/dsh/plugins/<timestamp>/<original-relative-directory>/`（保留相对于 `$WOPAL_HOME/dsh/plugins/` 的原目录结构，含历史路径），不覆盖备份，核验校验值和原目录移出结果；仅移动身份可核实的纯受管版本目录。报告备份路径及大小，询问用户是否删除，未明确同意则保留，不自动过期；删除前复核引用及恢复需求。备份删除决定不阻断升级完成；恢复时先核验并还原原稳定路径，再通过官方机制安装。插件备份与运行时代际迁移备份分开，不动其他备份。清理前重新核对目标 Home 全部 Profile 的依赖声明和锁文件（含绝对及相对 file: 路径）、其他在途安装/恢复；仍被任一 Profile 引用、尚需恢复、失败/待重启/状态不明、用户自行保存或归属未知的包必须保留。安装与清理不并行；无法安全确认则报告保留原因。正常单版本使用的安装包目录仅保留一个制品；不同 Profile 确实引用不同版本时保留各自所需。历史非标准目录按实际引用保留或安全清理，不重命名在用包、不为整理目录强制重装。具体角色插件兼容契约见[模块设计](./DESIGN-dsh-wopal-agents.md#package-structure-and-distribution)。
 
 ### Space Overlay
 

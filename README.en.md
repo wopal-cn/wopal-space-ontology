@@ -72,11 +72,13 @@ Initiate sub-tasks via the `wopal_task` tool:
 │   ├── df-implement-review/
 │   ├── dev-doc-master/
 │   ├── git-worktrees/
+│   ├── dsh-doc/         # Cross-engine DSH docs, config & plugin dev
+│   ├── dsh-upgrade-plugin/ # Cross-engine DSH plugin upgrade & troubleshooting
 │   └── ...
 ├── assembly/            # Type archetypes, space skeletons, and templates
 ├── config/              # Space-level ellamaka configuration
 ├── plugins/             # Plugins (wopal-plugin and others)
-├── dsh/                 # DSH presets and plugins
+├── dsh/                 # DSH plugins (dsh/plugins/<dsh-xxx>/)
 └── docs/                # Design documents, proposals, and language versions
 ```
 

@@ -72,11 +72,13 @@ pending → implementing → validating → done
 │   ├── df-implement-review/
 │   ├── dev-doc-master/
 │   ├── git-worktrees/
+│   ├── dsh-doc/         # 跨引擎 DSH 开发、配置与文档查询
+│   ├── dsh-upgrade-plugin/ # 跨引擎 DSH 插件兼容升级与排障
 │   └── ...
 ├── assembly/            # 类型装配单、空间骨架与模板
 ├── config/              # 空间级 ellamaka 配置
 ├── plugins/             # 插件（wopal-plugin 等）
-├── dsh/                 # DSH 预设与插件
+├── dsh/                 # DSH 插件包（dsh/plugins/<dsh-xxx>/）
 └── docs/                # 设计文档、提案与语言版本
 ```
 
