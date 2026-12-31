@@ -17,6 +17,7 @@ import { fetchContextPercent } from "../session-runtime-info.js"
 import { resolveChildModelString } from "../tasks/task-notifier.js"
 import { taskLogger } from "../logger.js"
 import type { DistillEngine } from "../context/distill.js"
+import { settleCompaction } from "../context/compaction-settle.js"
 import {
   clearExtractionState,
   getPendingConfirmation,
@@ -218,9 +219,19 @@ export async function handleCompact(
 ): Promise<string> {
   const state = sessionStore.get(sessionID)
   if (state?.isCompacting) {
-    const since = state.compactingSince
-    const elapsedSec = since ? Math.floor((Date.now() - since) / 1000) : "?"
-    return `Already compacting ${formatSessionID(sessionID, isTask)} (started ${elapsedSec}s ago). Wait for compaction to complete.`
+    // A marker can outlive its attempt when an earlier request ended without the
+    // runtime reporting completion. Check the runtime before refusing, so the
+    // session is never stuck in "Already compacting" for good.
+    const settled = await settleCompaction({ client, sessionStore, logger: contextLogger }, sessionID, isTask)
+    if (settled.status === "running" || settled.status === "unknown") {
+      const since = state.compactingSince
+      const elapsedSec = since ? Math.floor((Date.now() - since) / 1000) : "?"
+      const hint =
+        settled.status === "unknown"
+          ? "Runtime state could not be verified; retry once the session reports idle."
+          : "Wait for compaction to complete."
+      return `Already compacting ${formatSessionID(sessionID, isTask)} (started ${elapsedSec}s ago). ${hint}`
+    }
   }
 
   if (!state) {
@@ -278,14 +289,38 @@ export async function handleCompact(
     return `Failed to compact: ${message}\n${contextInfo}`
   }
 
+  // The request returned; that does not prove a summary was produced.
+  // Interruption, context overflow and summarizer errors return normally, so
+  // the outcome comes from the session's own facts instead of the request.
+  const outcome = await settleCompaction({ client, sessionStore, logger: contextLogger }, sessionID, isTask)
+  const capabilityLine = contextEnabled
+    ? "Parent agent will receive [WOPAL TASK COMPACTED] notification when done."
+    : "Context capability is disabled: no parent notification will be sent when compaction completes."
+
+  if (outcome.status === "failed") {
+    return [
+      `Compaction of session ${formatSessionID(sessionID, isTask)} did not complete: ${outcome.reason}.`,
+      "The session can be compacted again.",
+      contextInfo,
+      `Last observed model: ${providerID || "?"}/${modelID || "?"}`,
+    ].join("\n")
+  }
+
+  const statusLine =
+    outcome.status === "succeeded"
+      ? outcome.summary
+        ? "Compaction finished and the summary is ready."
+        : "Compaction finished."
+      : outcome.status === "running"
+        ? "Compaction is still running; the session stays marked until the runtime finishes."
+        : "Completion could not be verified yet; the session stays marked until the runtime reports it."
+
   return [
     `Compacting session ${formatSessionID(sessionID, isTask)}...`,
     contextInfo,
     `Last observed model: ${providerID || "?"}/${modelID || "?"}`,
-    "Compaction triggered. The session will be summarized and become IDLE.",
-    contextEnabled
-      ? "Parent agent will receive [WOPAL TASK COMPACTED] notification when done."
-      : "Context capability is disabled: no parent notification will be sent when compaction completes.",
+    statusLine,
+    capabilityLine,
   ].join("\n")
 }
 

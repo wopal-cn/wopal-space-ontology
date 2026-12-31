@@ -747,6 +747,198 @@ describe('context_manage: handleCompact', () => {
   });
 });
 
+// --- Compaction settlement (a returned request does not prove success) ---
+
+function compactionSummary(id: string, parentID: string, finish: string | undefined, text?: string) {
+  return {
+    id,
+    info: {
+      id,
+      role: 'assistant',
+      parentID,
+      summary: true,
+      ...(finish !== undefined ? { finish } : {}),
+    },
+    parts: [...(text ? [{ type: 'text', text }] : []), { type: 'step-finish' }],
+  };
+}
+
+const compactionRequest = {
+  id: 'msg_req',
+  info: { id: 'msg_req', role: 'user' },
+  parts: [{ type: 'compaction' }],
+};
+
+function settledClient(options: {
+  messages: unknown[]
+  status?: Record<string, { type: string }> | (() => Promise<unknown>)
+}) {
+  const status = options.status ?? { ses_compact_test: { type: 'idle' } };
+  return {
+    session: {
+      summarize: compactMockSummarize,
+      get: compactMockGet,
+      messages: vi.fn().mockResolvedValue({ data: options.messages }),
+      status: typeof status === 'function' ? status : vi.fn().mockResolvedValue({ data: status }),
+    },
+    config: { providers: compactMockConfigProviders },
+  };
+}
+
+function createCompactTool(client: unknown) {
+  return getExecute(
+    createContextManageTool(client as never, new Map(), new Map(), new Map(), new Map(), compactTestDir),
+  );
+}
+
+describe('context_manage: compaction settlement', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    compactSessionStore.reset();
+    compactMockSummarize.mockResolvedValue({});
+    compactMockGet.mockResolvedValue({ data: { id: 'ses_task_settle', parentID: 'ses_parent' } });
+    compactMockMessages.mockResolvedValue({ data: [] });
+    compactMockConfigProviders.mockResolvedValue({
+      data: { providers: [{ id: 'test-provider', models: { 'test-model': { limit: { context: 100000 } } } }] },
+    });
+  });
+
+  it('settles the marker and reports why an idle compaction produced no summary', async () => {
+    compactSessionStore.upsert('ses_task_settle', (state) => {
+      state.lastTokens = { input: 5000, output: 100, updatedAt: Date.now() };
+    });
+    const client = settledClient({
+      messages: [compactionRequest],
+      status: { ses_task_settle: { type: 'idle' } },
+    });
+
+    const result = await createCompactTool(client)(
+      { action: 'compact', session_id: 'ses_task_settle' },
+      { sessionID: 'ses_main', sessionStore: compactSessionStore },
+    );
+
+    expect(result).toContain('did not complete');
+    expect(result).toContain('no summary');
+    const state = compactSessionStore.get('ses_task_settle');
+    expect(state?.isCompacting).toBe(false);
+    expect(state?.compactingSince).toBeUndefined();
+    expect(state?.compactingTrigger).toBeUndefined();
+  });
+
+  it('allows a retry after a compaction that produced no summary', async () => {
+    compactSessionStore.upsert('ses_task_settle', (state) => {
+      state.lastTokens = { input: 5000, output: 100, updatedAt: Date.now() };
+    });
+    const client = settledClient({ messages: [compactionRequest], status: { ses_task_settle: { type: 'idle' } } });
+    const execute = createCompactTool(client);
+    const context = { sessionID: 'ses_main', sessionStore: compactSessionStore };
+
+    await execute({ action: 'compact', session_id: 'ses_task_settle' }, context);
+    compactMockSummarize.mockClear();
+    client.session.messages.mockResolvedValue({
+      data: [compactionRequest, compactionSummary('msg_sum', 'msg_req', 'stop', '## Goal\nok')],
+    });
+    const retried = await execute({ action: 'compact', session_id: 'ses_task_settle' }, context);
+
+    expect(compactMockSummarize).toHaveBeenCalledTimes(1);
+    expect(retried).not.toContain('Already compacting');
+  });
+
+  it('keeps the marker when the runtime is still compacting', async () => {
+    compactSessionStore.upsert('ses_task_settle', (state) => {
+      state.lastTokens = { input: 5000, output: 100, updatedAt: Date.now() };
+    });
+    const client = settledClient({ messages: [compactionRequest], status: { ses_task_settle: { type: 'busy' } } });
+
+    const result = await createCompactTool(client)(
+      { action: 'compact', session_id: 'ses_task_settle' },
+      { sessionID: 'ses_main', sessionStore: compactSessionStore },
+    );
+
+    expect(result).toContain('still running');
+    expect(compactSessionStore.get('ses_task_settle')?.isCompacting).toBe(true);
+  });
+
+  it('caches the summary so the recovery path can use it', async () => {
+    compactSessionStore.upsert('ses_task_settle', (state) => {
+      state.lastTokens = { input: 5000, output: 100, updatedAt: Date.now() };
+    });
+    const client = settledClient({
+      messages: [compactionRequest, compactionSummary('msg_sum', 'msg_req', 'stop', '## Goal\nCached')],
+      status: { ses_task_settle: { type: 'idle' } },
+    });
+
+    await createCompactTool(client)(
+      { action: 'compact', session_id: 'ses_task_settle' },
+      { sessionID: 'ses_main', sessionStore: compactSessionStore },
+    );
+
+    expect(compactSessionStore.get('ses_task_settle')?.compactionSummaryText).toBe('## Goal\nCached');
+  });
+
+  it('keeps the marker and admits it cannot verify when runtime facts are unavailable', async () => {
+    compactSessionStore.upsert('ses_task_settle', (state) => {
+      state.lastTokens = { input: 5000, output: 100, updatedAt: Date.now() };
+    });
+    const client = {
+      session: {
+        summarize: compactMockSummarize,
+        get: compactMockGet,
+        messages: vi.fn().mockRejectedValue(new Error('unavailable')),
+        status: vi.fn().mockRejectedValue(new Error('unavailable')),
+      },
+      config: { providers: compactMockConfigProviders },
+    };
+
+    const result = await createCompactTool(client)(
+      { action: 'compact', session_id: 'ses_task_settle' },
+      { sessionID: 'ses_main', sessionStore: compactSessionStore },
+    );
+
+    expect(result).toContain('could not be verified');
+    expect(compactSessionStore.get('ses_task_settle')?.isCompacting).toBe(true);
+  });
+
+  it('recovers a stale marker left by an aborted compaction instead of refusing forever', async () => {
+    compactSessionStore.upsert('ses_task_settle', (state) => {
+      state.isCompacting = true;
+      state.compactingSince = Date.now() - 59_000_000;
+      state.compactingTrigger = 'plugin';
+      state.lastTokens = { input: 5000, output: 100, updatedAt: Date.now() };
+    });
+    const client = settledClient({
+      messages: [compactionRequest, compactionSummary('msg_sum', 'msg_req', 'error')],
+      status: { ses_task_settle: { type: 'idle' } },
+    });
+
+    const result = await createCompactTool(client)(
+      { action: 'compact', session_id: 'ses_task_settle' },
+      { sessionID: 'ses_main', sessionStore: compactSessionStore },
+    );
+
+    expect(result).not.toContain('Already compacting');
+    expect(client.session.summarize).toHaveBeenCalledTimes(1);
+  });
+
+  it('still refuses while an earlier compaction is genuinely running', async () => {
+    compactSessionStore.upsert('ses_task_settle', (state) => {
+      state.isCompacting = true;
+      state.compactingSince = Date.now() - 59_000_000;
+      state.compactingTrigger = 'plugin';
+      state.lastTokens = { input: 5000, output: 100, updatedAt: Date.now() };
+    });
+    const client = settledClient({ messages: [compactionRequest], status: { ses_task_settle: { type: 'busy' } } });
+
+    const result = await createCompactTool(client)(
+      { action: 'compact', session_id: 'ses_task_settle' },
+      { sessionID: 'ses_main', sessionStore: compactSessionStore },
+    );
+
+    expect(result).toContain('Already compacting');
+    expect(client.session.summarize).not.toHaveBeenCalled();
+  });
+});
+
 // --- Distillation action tests (context 总开关，Task 2) ---
 
 const distillMockMessages = vi.fn();

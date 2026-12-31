@@ -427,3 +427,113 @@ describe("deferred compact inherits at idle", () => {
     expect(summarize).toHaveBeenCalledTimes(1)
   })
 })
+
+describe("idle settles a compaction started outside the plugin", () => {
+  it("clears a stale marker left by a manual compact that never reported completion", async () => {
+    const { ctx, sessionStore } = createMockContext()
+    ctx.client.session!.messages = vi.fn().mockResolvedValue({
+      data: [
+        { id: "msg_req", info: { id: "msg_req", role: "user" }, parts: [{ type: "compaction" }] },
+        { id: "msg_sum", info: { id: "msg_sum", role: "assistant", parentID: "msg_req", summary: true }, parts: [{ type: "text", text: "partial" }] },
+      ],
+    })
+    ctx.client.session!.status = vi.fn().mockResolvedValue({ data: {} })
+    sessionStore.markCompacting("manual", Date.now())
+
+    await handleSessionIdle(ctx, "manual")
+
+    const state = sessionStore.get("manual")
+    expect(state?.isCompacting).toBe(false)
+    expect(state?.compactingSince).toBeUndefined()
+  })
+
+  it("keeps the marker for a compaction that is still running", async () => {
+    const { ctx, sessionStore } = createMockContext()
+    ctx.client.session!.messages = vi.fn().mockResolvedValue({
+      data: [{ id: "msg_req", info: { id: "msg_req", role: "user" }, parts: [{ type: "compaction" }] }],
+    })
+    ctx.client.session!.status = vi.fn().mockResolvedValue({ data: { manual: { type: "busy" } } })
+    sessionStore.markCompacting("manual", Date.now())
+
+    await handleSessionIdle(ctx, "manual")
+
+    expect(sessionStore.get("manual")?.isCompacting).toBe(true)
+  })
+
+  it("does nothing for sessions that are not compacting", async () => {
+    const { ctx, sessionStore } = createMockContext()
+    const messages = vi.fn()
+    ctx.client.session!.messages = messages
+    sessionStore.upsert("plain", (s) => {
+      s.agent = "wopal"
+    })
+
+    await handleSessionIdle(ctx, "plain")
+
+    expect(messages).not.toHaveBeenCalled()
+  })
+})
+
+describe("deferred compact settles without a summary", () => {
+  it("clears the marker when the request returns but no summary was produced", async () => {
+    const { ctx, sessionStore } = createMockContext()
+    const summarize = vi.fn().mockResolvedValue({ data: true })
+    const messages = vi.fn().mockResolvedValue({ data: [{ id: "msg_req", info: { id: "msg_req", role: "user" }, parts: [{ type: "compaction" }] }] })
+    const status = vi.fn().mockResolvedValue({ data: { main: { type: "idle" } } })
+    ctx.client.session!.summarize = summarize
+    ctx.client.session!.messages = messages
+    ctx.client.session!.status = status
+    sessionStore.upsert("main", (s) => {
+      s.pendingCompactTrigger = "plugin"
+    })
+
+    await handleSessionIdle(ctx, "main")
+
+    expect(summarize).toHaveBeenCalledTimes(1)
+    const state = sessionStore.get("main")
+    expect(state?.isCompacting).toBe(false)
+    expect(state?.compactingSince).toBeUndefined()
+    expect(state?.compactingTrigger).toBeUndefined()
+  })
+
+  it("keeps the marker when the runtime reports the compaction still running", async () => {
+    const { ctx, sessionStore } = createMockContext()
+    ctx.client.session!.summarize = vi.fn().mockResolvedValue({ data: true })
+    ctx.client.session!.messages = vi.fn().mockResolvedValue({
+      data: [{ id: "msg_req", info: { id: "msg_req", role: "user" }, parts: [{ type: "compaction" }] }],
+    })
+    ctx.client.session!.status = vi.fn().mockResolvedValue({ data: { main: { type: "busy" } } })
+    sessionStore.upsert("main", (s) => {
+      s.pendingCompactTrigger = "plugin"
+    })
+
+    await handleSessionIdle(ctx, "main")
+
+    expect(sessionStore.get("main")?.isCompacting).toBe(true)
+  })
+
+  it("caches a produced summary so recovery keeps its input", async () => {
+    const { ctx, sessionStore } = createMockContext()
+    ctx.client.session!.summarize = vi.fn().mockResolvedValue({ data: true })
+    ctx.client.session!.messages = vi.fn().mockResolvedValue({
+      data: [
+        { id: "msg_req", info: { id: "msg_req", role: "user" }, parts: [{ type: "compaction" }] },
+        {
+          id: "msg_sum",
+          info: { id: "msg_sum", role: "assistant", parentID: "msg_req", summary: true, finish: "stop" },
+          parts: [{ type: "text", text: "## Goal\nDone" }],
+        },
+      ],
+    })
+    ctx.client.session!.status = vi.fn().mockResolvedValue({ data: { main: { type: "idle" } } })
+    sessionStore.upsert("main", (s) => {
+      s.pendingCompactTrigger = "plugin"
+    })
+
+    await handleSessionIdle(ctx, "main")
+
+    const state = sessionStore.get("main")
+    expect(state?.isCompacting).toBe(false)
+    expect(state?.compactionSummaryText).toBe("## Goal\nDone")
+  })
+})

@@ -51,6 +51,8 @@ Skill overlay 的 SDK 请求失败时，插件使用返回的 HTTP status 和请
 
 主会话延迟压缩在 idle 时调用 `summarize`，子任务立即触发；两处 body 均为 `{ auto: false }`，省略成对可选的 providerID/modelID，由 Runtime 在请求接受时解析目标会话模型及档位。状态展示的缓存模型仅是最近观测值，不代表压缩执行模型。保留原有触发、去重、压缩及恢复标记。
 
+压缩请求返回只表示本次尝试结束，不表示摘要成功：Runtime 仅在真正产出摘要时发布 `session.compacted`，运行被中断、上下文溢出或摘要报错都会正常返回而不发该事件。因此「压缩中」标记的收尾以会话自身事实判定（`context/compaction-outcome.ts` 的纯分类 + `context/compaction-settle.ts` 的取数与结算），不看请求是否返回：较新的压缩请求存在已回答且无错误的摘要即成功；请求无摘要、摘要带错误或未完成时，运行已空闲即判失败并清标记；运行仍 busy 或状态读不到时保持标记，不做「空闲即清」或超时清除。插件发起的压缩在请求返回后结算；手动 `/compact` 与 Runtime 自动压缩在 `session.idle` 结算，因为没有任何调用方替它们收尾。失败的压缩不清恢复标记，也不发恢复指令——什么都没压缩。
+
 `promptAsync` 和 `summarize` 都使用 SDK 外层 `throwOnError: true`，HTTP 拒绝和传输异常进入原有失败与回滚路径，不向其他会话或模型回退、不盲重试。首次子任务启动保持非阻塞：取得 Promise 后登记 running 并返回，204 仅代表消息接受；登记前同步失败或非 Promise 中止新会话并归还并发槽，登记后的拒绝按既有状态检查、分类和清理处理，不重复清理已结束任务。Runtime 与插件按配套契约交付，不增加版本门禁或兼容回退层。
 
 ### Dependency Declaration
@@ -378,6 +380,7 @@ Schema 由 zod 定义，每个字段声明类型与默认值。非法配置在�
 | overlay 读取失败 | 插件贡献零规则，保留 agent/session baseline（fail-deny） | 检查 session metadata 与引擎连接 |
 | catalog 注入失败 | 记单条 WARN，跳过本轮动态目录，历史不改 | 下次请求重新生成；必要时检查引擎状态 |
 | 压缩期间 transform | 该窗口跳过动态技能目录 | 压缩完成后从 metadata 重建 overlay |
+| 压缩未产出摘要（中断/溢出/报错） | 标记按会话事实收尾，不计成功；`context_manage action=compact` 报告未完成并允许再次压缩 | 直接重试；仍 busy 时标记保留，等运行结束 |
 | prompt 文件缺失 | 回退内置默认提示词 | 检查 `<pluginRoot>/prompts/` 与 `$WOPAL_HOME/prompts/` |
 | memory store 打开失败 | memory 模块不初始化，`memory_manage` 不注册 | 检查 LanceDB 路径与依赖 |
 

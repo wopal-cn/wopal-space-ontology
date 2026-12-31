@@ -17,6 +17,7 @@ import {
 import { formatSessionID } from "../../logger.js"
 import { classifyTaskStop } from "../../tasks/task-stop-classifier.js"
 import { consumeStopNotificationSuppression } from "../../tasks/task-stop-suppression.js"
+import { settleCompaction } from "../../context/compaction-settle.js"
 
 export interface IdleCompactHandlerContext {
   client: OpenCodeClient
@@ -87,8 +88,30 @@ export async function handleSessionIdle(
         delete s.compactingTrigger
       })
       ctx.contextLogger.debug({ session_id: formatSessionID(sessionID, false), err }, "Deferred compact failed")
+      return
     }
+
+    // The request returning does not prove a summary was produced; settle the
+    // marker from the session's own facts so an aborted or failed compaction
+    // does not leave the session stuck in "Already compacting".
+    await settleCompaction(
+      { client: ctx.client, sessionStore: ctx.sessionStore, logger: ctx.contextLogger },
+      sessionID,
+      false,
+    )
     return
+  }
+
+  // Compaction started outside the plugin (manual /compact, runtime auto-compact)
+  // is only marked, never settled by a caller. The run reaching idle without a
+  // completion event means that attempt ended, so settle it here instead of
+  // leaving the session marked as compacting for the rest of its life.
+  if (ctx.sessionStore.get(sessionID)?.isCompacting) {
+    await settleCompaction(
+      { client: ctx.client, sessionStore: ctx.sessionStore, logger: ctx.contextLogger },
+      sessionID,
+      !!ctx.taskManager?.isTaskSession(sessionID),
+    )
   }
 
   // Child session idle: classify stop and notify parent
